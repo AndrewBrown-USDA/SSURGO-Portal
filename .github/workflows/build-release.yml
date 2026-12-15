@@ -49,8 +49,10 @@ jobs:
 
       - name: Validate wrapper and nested pyz
         shell: pwsh
+        env:
+          PACKAGE_VERSION: ${{ steps.tag_version.outputs.version }}
         run: |
-          $zipPath = Join-Path $env:RUNNER_TEMP "release-package\SSURGO_Portal-${{ steps.tag_version.outputs.version }}.zip"
+          $zipPath = Join-Path $env:RUNNER_TEMP "release-package\SSURGO_Portal-$env:PACKAGE_VERSION.zip"
           if (-not (Test-Path -LiteralPath $zipPath -PathType Leaf)) {
             throw "Expected package ZIP is missing: $zipPath"
           }
