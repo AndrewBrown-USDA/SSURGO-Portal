@@ -1,6 +1,7 @@
 """Build a versioned SSURGO Portal ZIP from the source tree."""
 
 import argparse
+import ast
 from pathlib import Path
 import subprocess
 import sys
@@ -9,6 +10,49 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 PYZ_NAME = "SSURGO_Portal.pyz"
+
+
+def configured_gdal_wheel_path(source_dir):
+    """Resolve the GDAL wheel configured for a supported Python runtime."""
+    config_path = source_dir / "config.py"
+    config_tree = ast.parse(config_path.read_text(encoding="utf-8"))
+    config_assignment = next(
+        (
+            statement
+            for statement in config_tree.body
+            if isinstance(statement, ast.Assign)
+            and any(
+                isinstance(target, ast.Name) and target.id == "static_config"
+                for target in statement.targets
+            )
+        ),
+        None,
+    )
+    if config_assignment is None or not isinstance(config_assignment.value, ast.Dict):
+        raise ValueError(f"Unable to read static_config from {config_path}")
+
+    supported_versions = ()
+    gdal_wheels = {}
+    for key_node, value_node in zip(
+        config_assignment.value.keys, config_assignment.value.values
+    ):
+        if not isinstance(key_node, ast.Constant):
+            continue
+        if key_node.value == "supportedPythonVersions":
+            supported_versions = ast.literal_eval(value_node)
+        elif key_node.value == "gdalWheel":
+            gdal_wheels = ast.literal_eval(value_node)
+
+    for version in supported_versions:
+        if version in gdal_wheels:
+            configured_path = Path(gdal_wheels[version])
+            if not configured_path.is_absolute():
+                configured_path = source_dir / configured_path
+            return configured_path.resolve()
+
+    raise ValueError(
+        f"No GDAL wheel is configured for supported Python versions in {config_path}"
+    )
 
 
 def build_release_package(version, output_dir, project_root=None):
@@ -32,6 +76,9 @@ def build_release_package(version, output_dir, project_root=None):
         or source_dir.resolve() in output_dir.parents
     ):
         raise ValueError("The output directory must be outside Source/")
+    wheel_path = configured_gdal_wheel_path(source_dir)
+    if not wheel_path.is_file():
+        raise FileNotFoundError(f"Configured GDAL wheel is missing: {wheel_path}")
     output_dir.mkdir(parents=True, exist_ok=True)
 
     pyz_path = output_dir / PYZ_NAME

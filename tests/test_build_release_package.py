@@ -20,6 +20,34 @@ WHEEL_RELATIVE_PATH = "python_libraries/gdal-3.10.2-cp310-cp310-win_amd64.whl"
 
 
 class BuildReleasePackageTests(unittest.TestCase):
+    def test_missing_configured_wheel_fails_before_invoking_packager(self):
+        with tempfile.TemporaryDirectory(dir=PROJECT_ROOT) as directory:
+            project_root = Path(directory)
+            source_dir = project_root / "Source"
+            source_dir.mkdir()
+            (project_root / "version.txt").write_text(VERSION + "\n", encoding="utf-8")
+            (source_dir / "config.py").write_text(
+                "static_config = {\n"
+                "    'supportedPythonVersions': ('3.10.2',),\n"
+                "    'gdalWheel': {\n"
+                "        '3.10.2': "
+                "'python_libraries/gdal-3.10.2-cp310-cp310-win_amd64.whl'\n"
+                "    },\n"
+                "}\n",
+                encoding="utf-8",
+            )
+            output_dir = project_root / "output"
+            with patch.object(build_release_package.subprocess, "run") as run:
+                with self.assertRaisesRegex(
+                    FileNotFoundError, "Configured GDAL wheel is missing"
+                ):
+                    build_release_package.build_release_package(
+                        VERSION, output_dir, project_root=project_root
+                    )
+
+            run.assert_not_called()
+            self.assertFalse(output_dir.exists())
+
     def test_mismatched_version_fails_before_invoking_packager(self):
         with tempfile.TemporaryDirectory(dir=PROJECT_ROOT) as directory:
             output_dir = Path(directory) / "output"
