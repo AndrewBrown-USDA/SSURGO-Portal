@@ -122,5 +122,8 @@ def ensureSupportedPython(argv):
 
 if __name__ == "__main__":
     ensureSupportedPython(sys.argv)
+    if sys.argv[1:] == ["--smoke-test"]:
+        print("SSURGO_PORTAL_SMOKE_TEST_OK")
+        sys.exit(0)
     import main as MAIN
     MAIN.main(sys.argv)

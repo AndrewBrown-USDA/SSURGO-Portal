@@ -1,0 +1,71 @@
+name: Build tagged Windows package
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.10.2
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10.2'
+
+      - name: Derive package version from tag
+        id: tag_version
+        shell: pwsh
+        run: |
+          if ($env:GITHUB_REF_NAME -notmatch '^v(.+)$') {
+            throw "Expected a v-prefixed version tag; got '$env:GITHUB_REF_NAME'"
+          }
+          "version=$($Matches[1])" >> $env:GITHUB_OUTPUT
+
+      - name: Stage pinned GDAL wheel
+        run: >-
+          python scripts/download_gdal_wheel.py
+          --destination Source/python_libraries/gdal-3.10.2-cp310-cp310-win_amd64.whl
+
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -p "test_*.py" -v
+
+      - name: Build versioned wrapper ZIP
+        shell: pwsh
+        env:
+          PACKAGE_VERSION: ${{ steps.tag_version.outputs.version }}
+        run: |
+          $outputDir = Join-Path $env:RUNNER_TEMP 'release-package'
+          New-Item -ItemType Directory -Path $outputDir -Force | Out-Null
+          python scripts/build_release_package.py --version $env:PACKAGE_VERSION --output-dir $outputDir
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Validate wrapper and nested pyz
+        shell: pwsh
+        run: |
+          $zipPath = Join-Path $env:RUNNER_TEMP "release-package\SSURGO_Portal-${{ steps.tag_version.outputs.version }}.zip"
+          if (-not (Test-Path -LiteralPath $zipPath -PathType Leaf)) {
+            throw "Expected package ZIP is missing: $zipPath"
+          }
+          python -c 'import io,sys,zipfile; z=zipfile.ZipFile(sys.argv[1]); expected={"SSURGO_Portal.pyz","SSURGO_Portal_README.txt"}; assert set(z.namelist()) == expected, z.namelist(); assert z.testzip() is None; p=zipfile.ZipFile(io.BytesIO(z.read("SSURGO_Portal.pyz"))); assert p.testzip() is None; assert "python_libraries/gdal-3.10.2-cp310-cp310-win_amd64.whl" in p.namelist(); print("Wrapper ZIP and nested pyz validated")' "$zipPath"
+
+      - name: Smoke-test built pyz entrypoint
+        shell: pwsh
+        run: |
+          $pyzPath = Join-Path $env:RUNNER_TEMP 'release-package\SSURGO_Portal.pyz'
+          $code = 'import subprocess,sys; result=subprocess.run([sys.executable,sys.argv[1],"--smoke-test"],stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.PIPE,text=True,timeout=30,check=True); print(result.stdout,end=""); assert "SSURGO_PORTAL_SMOKE_TEST_OK" in result.stdout, "smoke success marker missing"'
+          python -c $code "$pyzPath"
+
+      - name: Upload CI artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: SSURGO_Portal-${{ steps.tag_version.outputs.version }}
+          path: ${{ runner.temp }}/release-package/SSURGO_Portal-${{ steps.tag_version.outputs.version }}.zip
+          if-no-files-found: error
