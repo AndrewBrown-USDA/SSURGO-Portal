@@ -35,7 +35,7 @@ static_config = {
     #   OS=Windows_NT
     # The list can be expanded subject to Wheel availability and os detection.
     "gdalWheel": {
-        '3.10.2': 'python_libraries/GDAL-3.4.2-cp310-cp310-win_amd64.whl'
+        '3.10.2': 'python_libraries/gdal-3.10.2-cp310-cp310-win_amd64.whl'
     },
 
     # Internet library names are presented in a list.
