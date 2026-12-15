@@ -40,3 +40,13 @@ i.e.
 .usa-accordion__button {
     padding-right: 3rem !important;
 }
+
+.usa-combo-box__select, .usa-combo-box > span:last-of-type {
+    //For some reason, when importing the combo box package, these items are not hidden.
+    display: none;
+}
+
+.usa-sr-only{
+    position: absolute;
+    top: -30em;
+}

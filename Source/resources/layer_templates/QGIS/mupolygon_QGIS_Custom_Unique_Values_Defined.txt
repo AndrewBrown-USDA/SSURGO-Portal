@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE qgis-layer-definition>
+<qlr>
+  <layer-tree-group name="" expanded="1" checked="Qt::Checked" groupLayer="">
+    <customproperties>
+      <Option />
+    </customproperties>
+    <layer-tree-layer id="rating_template" name="%RATING_TABLE%" source="%DATABASE_PATH%|layername=%RATING_TABLE%" providerKey="ogr" checked="Qt::Unchecked" expanded="0" />
+    <layer-tree-layer id="mupolygon_template" name="%LAYER_DISPLAY_NAME%" source="%DATABASE_PATH%|layername=mupolygon" providerKey="ogr" checked="Qt::Checked" expanded="1" />
+  </layer-tree-group>
+  <maplayers>
+    <maplayer type="vector" geometry="No geometry" wkbType="NoGeometry" readOnly="1" labelsEnabled="0">
+      <id>rating_template</id>
+      <datasource>%DATABASE_PATH%|layername=%RATING_TABLE%</datasource>
+      <layername>%RATING_TABLE%</layername>
+      <provider encoding="UTF-8">ogr</provider>
+      <renderer-v2 type="nullSymbol" />
+    </maplayer>
+    <maplayer type="vector" geometry="Polygon" wkbType="MultiPolygon" readOnly="0" labelsEnabled="0">
+      <id>mupolygon_template</id>
+      <datasource>%DATABASE_PATH%|layername=mupolygon</datasource>
+      <layername>%LAYER_DISPLAY_NAME%</layername>
+      <provider encoding="UTF-8">ogr</provider>
+      <vectorjoins>
+        <join joinLayerId="rating_template" joinFieldName="mukey" targetFieldName="mukey" memoryCache="1" editable="0" upsertOnEdit="0" cascadedDelete="0" dynamicForm="0" prefix="%RATING_TABLE%_" />
+      </vectorjoins>
+      <renderer-v2 type="graduatedSymbol" attr="%RATING_TABLE%_%RATING_COLUMN%" graduatedMethod="GraduatedColor" symbollevels="0" forceraster="0" enableorderby="0" referencescale="-1">
+        <ranges>
+          <range lower="0" upper="1" label="Template" symbol="0" render="true" uuid="{145298b7-4654-4b41-83fa-7329a04dc1a4}" />
+        </ranges>
+        <symbols>
+          <symbol type="fill" name="0" alpha="1" clip_to_extent="1" force_rhr="0" is_animated="0" frame_rate="10">
+            <data_defined_properties>
+              <Option type="Map">
+                <Option type="QString" name="name" value="" />
+                <Option name="properties" />
+                <Option type="QString" name="type" value="collection" />
+              </Option>
+            </data_defined_properties>
+            <layer class="SimpleFill" enabled="1" locked="0" pass="0" id="{0fa17dc4-b066-4b0d-b7b4-93a74062747d}">
+              <Option type="Map">
+                <Option type="QString" name="color" value="0,255,0,255" />
+                <Option type="QString" name="outline_color" value="140,140,140,255" />
+                <Option type="QString" name="outline_style" value="solid" />
+                <Option type="QString" name="outline_width" value="0.05" />
+                <Option type="QString" name="outline_width_unit" value="MM" />
+                <Option type="QString" name="style" value="solid" />
+                <Option type="QString" name="joinstyle" value="bevel" />
+                <Option type="QString" name="offset" value="0,0" />
+                <Option type="QString" name="offset_unit" value="MM" />
+              </Option>
+            </layer>
+          </symbol>
+        </symbols>
+        <source-symbol>
+          <symbol type="fill" name="0" alpha="1" clip_to_extent="1" force_rhr="0" is_animated="0" frame_rate="10">
+            <data_defined_properties>
+              <Option type="Map">
+                <Option type="QString" name="name" value="" />
+                <Option name="properties" />
+                <Option type="QString" name="type" value="collection" />
+              </Option>
+            </data_defined_properties>
+            <layer class="SimpleFill" enabled="1" locked="0" pass="0" id="{2761f768-ced8-40aa-8fdb-b526e88500ac}">
+              <Option type="Map">
+                <Option type="QString" name="color" value="190,178,151,255" />
+                <Option type="QString" name="outline_color" value="140,140,140,255" />
+                <Option type="QString" name="outline_style" value="solid" />
+                <Option type="QString" name="outline_width" value="0.05" />
+                <Option type="QString" name="outline_width_unit" value="MM" />
+                <Option type="QString" name="style" value="solid" />
+                <Option type="QString" name="joinstyle" value="bevel" />
+                <Option type="QString" name="offset" value="0,0" />
+                <Option type="QString" name="offset_unit" value="MM" />
+              </Option>
+            </layer>
+          </symbol>
+        </source-symbol>
+        <classificationMethod id="Custom">
+          <symmetricMode enabled="0" symmetrypoint="0" astride="0" />
+          <labelFormat format="%1 - %2" labelprecision="0" trimtrailingzeroes="1" />
+          <parameters>
+            <Option />
+          </parameters>
+          <extraInformation />
+        </classificationMethod>
+        <rotation />
+        <sizescale />
+      </renderer-v2>
+      <layerOpacity>1</layerOpacity>
+      <previewExpression>"areasymbol"</previewExpression>
+    </maplayer>
+  </maplayers>
+</qlr>

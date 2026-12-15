@@ -1,0 +1,2649 @@
+{
+  "type": "CIMLayerDocument",
+  "version": "3.6.0",
+  "build": 59527,
+  "layers": [
+    "CIMPATH=Map/main_mupolygon.json"
+  ],
+  "layerDefinitions": [
+    {
+      "type": "CIMFeatureLayer",
+      "name": "main.mupolygon",
+      "uRI": "CIMPATH=Map/main_mupolygon.json",
+      "sourceModifiedTime": {
+        "type": "TimeInstant"
+      },
+      "useSourceMetadata": true,
+      "description": "main.mupolygon",
+      "layerElevation": {
+        "type": "CIMLayerElevationSurface",
+        "elevationSurfaceLayerURI": "CIMPATH=Map/3299aae531314909bf38f3c8e1065edd.json"
+      },
+      "expanded": true,
+      "layerType": "Operational",
+      "showLegends": true,
+      "visibility": true,
+      "displayCacheType": "Permanent",
+      "maxDisplayCacheAge": 5,
+      "showPopups": true,
+      "serviceLayerID": -1,
+      "refreshRate": -1,
+      "refreshRateUnit": "esriTimeUnitsSeconds",
+      "blendingMode": "Alpha",
+      "allowDrapingOnIntegratedMesh": true,
+      "autoGenerateFeatureTemplates": true,
+      "featureElevationExpression": "0",
+      "featureTable": {
+        "type": "CIMFeatureTable",
+        "displayField": "main.%mupolygon.areasymbol",
+        "editable": true,
+        "fieldDescriptions": [
+          {
+            "type": "CIMFieldDescription",
+            "alias": "objectid",
+            "fieldName": "main.%mupolygon.objectid",
+            "numberFormat": {
+              "type": "CIMNumericFormat",
+              "alignmentOption": "esriAlignRight",
+              "alignmentWidth": 0,
+              "roundingOption": "esriRoundNumberOfDecimals",
+              "roundingValue": 0
+            },
+            "readOnly": true,
+            "visible": true,
+            "searchMode": "Exact"
+          },
+          {
+            "type": "CIMFieldDescription",
+            "alias": "shape",
+            "fieldName": "main.%mupolygon.shape",
+            "visible": true,
+            "searchMode": "Exact"
+          },
+          {
+            "type": "CIMFieldDescription",
+            "alias": "areasymbol",
+            "fieldName": "main.%mupolygon.areasymbol",
+            "visible": true,
+            "searchMode": "Exact"
+          },
+          {
+            "type": "CIMFieldDescription",
+            "alias": "spatialver",
+            "fieldName": "main.%mupolygon.spatialver",
+            "numberFormat": {
+              "type": "CIMNumericFormat",
+              "alignmentOption": "esriAlignRight",
+              "alignmentWidth": 0,
+              "roundingOption": "esriRoundNumberOfDecimals",
+              "roundingValue": 0
+            },
+            "visible": true,
+            "searchMode": "Exact"
+          },
+          {
+            "type": "CIMFieldDescription",
+            "alias": "musym",
+            "fieldName": "main.%mupolygon.musym",
+            "visible": true,
+            "searchMode": "Exact"
+          },
+          {
+            "type": "CIMFieldDescription",
+            "alias": "mukey",
+            "fieldName": "main.%mupolygon.mukey",
+            "numberFormat": {
+              "type": "CIMNumericFormat",
+              "alignmentOption": "esriAlignRight",
+              "alignmentWidth": 0,
+              "roundingOption": "esriRoundNumberOfDecimals",
+              "roundingValue": 0
+            },
+            "visible": true,
+            "searchMode": "Exact"
+          },
+          {
+            "type": "CIMFieldDescription",
+            "alias": "areasymbol",
+            "fieldName": "main.%RATING_TABLE_ALIAS%.areasymbol",
+            "visible": true,
+            "searchMode": "Exact"
+          },
+          {
+            "type": "CIMFieldDescription",
+            "alias": "areaname",
+            "fieldName": "main.%RATING_TABLE_ALIAS%.areaname",
+            "visible": true,
+            "searchMode": "Exact"
+          },
+          {
+            "type": "CIMFieldDescription",
+            "alias": "mukey",
+            "fieldName": "main.%RATING_TABLE_ALIAS%.mukey",
+            "numberFormat": {
+              "type": "CIMNumericFormat",
+              "alignmentOption": "esriAlignRight",
+              "alignmentWidth": 0,
+              "roundingOption": "esriRoundNumberOfDecimals",
+              "roundingValue": 0
+            },
+            "readOnly": true,
+            "visible": true,
+            "searchMode": "Exact"
+          },
+          {
+            "type": "CIMFieldDescription",
+            "alias": "musym",
+            "fieldName": "main.%RATING_TABLE_ALIAS%.musym",
+            "visible": true,
+            "searchMode": "Exact"
+          },
+          {
+            "type": "CIMFieldDescription",
+            "alias": "muname",
+            "fieldName": "main.%RATING_TABLE_ALIAS%.muname",
+            "visible": true,
+            "searchMode": "Exact"
+          },
+          {
+            "type": "CIMFieldDescription",
+            "alias": "%RATING_COLUMN%",
+            "fieldName": "main.%RATING_TABLE_ALIAS%.%RATING_COLUMN%",
+            "visible": true,
+            "searchMode": "Exact"
+          },
+          {
+            "type": "CIMFieldDescription",
+            "alias": "%PCTMU_COLUMN%",
+            "fieldName": "main.%RATING_TABLE_ALIAS%.%PCTMU_COLUMN%",
+            "numberFormat": {
+              "type": "CIMNumericFormat",
+              "alignmentOption": "esriAlignRight",
+              "alignmentWidth": 0,
+              "roundingOption": "esriRoundNumberOfDecimals",
+              "roundingValue": 0
+            },
+            "visible": true,
+            "searchMode": "Exact"
+          }
+        ],
+        "dataConnection": {
+          "type": "CIMRelQueryTableDataConnection",
+          "sourceTable": {
+            "type": "CIMSqlQueryDataConnection",
+            "workspaceConnectionString": "AUTHENTICATION_MODE=OSA;DATABASE=..\\..\\%DATABASE_NAME%",
+            "workspaceFactory": "Sql",
+            "dataset": "main.%mupolygon",
+            "datasetType": "esriDTFeatureClass",
+            "sqlQuery": "select objectid,shape,areasymbol,spatialver,musym,mukey from main.mupolygon",
+            "srid": "4326",
+            "spatialReference": {
+              "wkid": 4326,
+              "latestWkid": 4326,
+              "xyTolerance": 8.983152841195215e-09,
+              "zTolerance": 0.001,
+              "mTolerance": 0.001,
+              "falseX": -400,
+              "falseY": -400,
+              "xyUnits": 999999999.9999999,
+              "falseZ": -100000,
+              "zUnits": 10000,
+              "falseM": -100000,
+              "mUnits": 10000
+            },
+            "oIDFields": "objectid",
+            "geometryType": "esriGeometryPolygon",
+            "extent": {
+              "xmin": -86.92126499999995,
+              "ymin": 32.307556000000034,
+              "xmax": -86.41110199999997,
+              "ymax": 32.70809900000006,
+              "spatialReference": {
+                "wkid": 4326,
+                "latestWkid": 4326,
+                "xyTolerance": 8.983152841195215e-09,
+                "zTolerance": 0.001,
+                "mTolerance": 0.001,
+                "falseX": -400,
+                "falseY": -400,
+                "xyUnits": 999999999.9999999,
+                "falseZ": -100000,
+                "zUnits": 10000,
+                "falseM": -100000,
+                "mUnits": 10000
+              }
+            },
+            "queryFields": [
+              {
+                "name": "objectid",
+                "type": "esriFieldTypeInteger",
+                "isNullable": false,
+                "length": 4,
+                "precision": 0,
+                "scale": 0,
+                "required": true,
+                "editable": false,
+                "dbmsType": 11
+              },
+              {
+                "name": "shape",
+                "type": "esriFieldTypeGeometry",
+                "isNullable": true,
+                "length": 8,
+                "precision": 0,
+                "scale": 0,
+                "geometryDef": {
+                  "avgNumPoints": 0,
+                  "geometryType": "esriGeometryPolygon",
+                  "hasM": false,
+                  "hasZ": false,
+                  "spatialReference": {
+                    "wkid": 4326,
+                    "latestWkid": 4326,
+                    "xyTolerance": 8.983152841195215e-09,
+                    "zTolerance": 0.001,
+                    "mTolerance": 0.001,
+                    "falseX": -400,
+                    "falseY": -400,
+                    "xyUnits": 999999999.9999999,
+                    "falseZ": -100000,
+                    "zUnits": 10000,
+                    "falseM": -100000,
+                    "mUnits": 10000
+                  }
+                },
+                "dbmsType": 8
+              },
+              {
+                "name": "areasymbol",
+                "type": "esriFieldTypeString",
+                "isNullable": true,
+                "length": 2147483647,
+                "precision": 0,
+                "scale": 0,
+                "dbmsType": 13
+              },
+              {
+                "name": "spatialver",
+                "type": "esriFieldTypeInteger",
+                "isNullable": true,
+                "length": 4,
+                "precision": 0,
+                "scale": 0,
+                "dbmsType": 11
+              },
+              {
+                "name": "musym",
+                "type": "esriFieldTypeString",
+                "isNullable": true,
+                "length": 2147483647,
+                "precision": 0,
+                "scale": 0,
+                "dbmsType": 13
+              },
+              {
+                "name": "mukey",
+                "type": "esriFieldTypeInteger",
+                "isNullable": true,
+                "length": 4,
+                "precision": 0,
+                "scale": 0,
+                "dbmsType": 11
+              }
+            ],
+            "spatialStorageType": 11,
+            "isTableBased": true,
+            "mappedOIDFieldLength": "OID32Bit"
+          },
+          "destinationTable": {
+            "type": "CIMSqlQueryDataConnection",
+            "workspaceConnectionString": "AUTHENTICATION_MODE=OSA;DATABASE=..\\..\\%DATABASE_NAME%",
+            "workspaceFactory": "Sql",
+            "dataset": "main.%RATING_TABLE_ALIAS%",
+            "datasetType": "esriDTTable",
+            "sqlQuery": "select areasymbol,areaname,mukey,musym,muname,%RATING_COLUMN%,%PCTMU_COLUMN% from main.%RATING_TABLE%",
+            "oIDFields": "mukey",
+            "geometryType": "esriGeometryNull",
+            "queryFields": [
+              {
+                "name": "areasymbol",
+                "type": "esriFieldTypeString",
+                "isNullable": true,
+                "length": 2147483647,
+                "precision": 0,
+                "scale": 0,
+                "dbmsType": 13
+              },
+              {
+                "name": "areaname",
+                "type": "esriFieldTypeString",
+                "isNullable": true,
+                "length": 2147483647,
+                "precision": 0,
+                "scale": 0,
+                "dbmsType": 13
+              },
+              {
+                "name": "mukey",
+                "type": "esriFieldTypeInteger",
+                "isNullable": false,
+                "length": 4,
+                "precision": 0,
+                "scale": 0,
+                "required": true,
+                "editable": false,
+                "dbmsType": 11
+              },
+              {
+                "name": "musym",
+                "type": "esriFieldTypeString",
+                "isNullable": true,
+                "length": 2147483647,
+                "precision": 0,
+                "scale": 0,
+                "dbmsType": 13
+              },
+              {
+                "name": "muname",
+                "type": "esriFieldTypeString",
+                "isNullable": true,
+                "length": 2147483647,
+                "precision": 0,
+                "scale": 0,
+                "dbmsType": 13
+              },
+              {
+                "name": "%RATING_COLUMN%",
+                "type": "esriFieldTypeString",
+                "isNullable": true,
+                "length": 2147483647,
+                "precision": 0,
+                "scale": 0,
+                "dbmsType": 13
+              },
+              {
+                "name": "%PCTMU_COLUMN%",
+                "type": "esriFieldTypeInteger",
+                "isNullable": true,
+                "length": 4,
+                "precision": 0,
+                "scale": 0,
+                "dbmsType": 11
+              }
+            ],
+            "isTableBased": true,
+            "mappedOIDFieldLength": "OID32Bit"
+          },
+          "primaryKey": "mukey",
+          "foreignKey": "mukey",
+          "name": "GPAddJoin",
+          "cardinality": "esriRelCardinalityOneToMany",
+          "joinType": "esriLeftOuterJoin",
+          "joinForward": false
+        },
+        "studyAreaSpatialRel": "esriSpatialRelUndefined",
+        "searchOrder": "esriSearchOrderSpatial"
+      },
+      "htmlPopupEnabled": true,
+      "selectable": true,
+      "featureCacheType": "Session",
+      "displayFiltersType": "ByScale",
+      "featureBlendingMode": "Alpha",
+      "layerEffectsMode": "Layer",
+      "labelClasses": [
+        {
+          "type": "CIMLabelClass",
+          "expressionTitle": "Custom",
+          "expression": "$feature['main.%mupolygon.areasymbol']",
+          "expressionEngine": "Arcade",
+          "featuresToLabel": "AllVisibleFeatures",
+          "maplexLabelPlacementProperties": {
+            "type": "CIMMaplexLabelPlacementProperties",
+            "featureType": "Polygon",
+            "avoidPolygonHoles": true,
+            "canOverrunFeature": true,
+            "canPlaceLabelOutsidePolygon": true,
+            "canRemoveOverlappingLabel": true,
+            "canStackLabel": true,
+            "centerLabelAnchorType": "Symbol",
+            "connectionType": "Unambiguous",
+            "constrainOffset": "NoConstraint",
+            "contourAlignmentType": "Page",
+            "contourLadderType": "Straight",
+            "contourMaximumAngle": 90,
+            "enableConnection": true,
+            "featureWeight": 0,
+            "fontHeightReductionLimit": 4,
+            "fontHeightReductionStep": 0.5,
+            "fontWidthReductionLimit": 90,
+            "fontWidthReductionStep": 5,
+            "graticuleAlignmentType": "Straight",
+            "keyNumberGroupName": "Default",
+            "labelBuffer": 15,
+            "labelLargestPolygon": true,
+            "labelPriority": -1,
+            "labelStackingProperties": {
+              "type": "CIMMaplexLabelStackingProperties",
+              "stackAlignment": "ChooseBest",
+              "maximumNumberOfLines": 3,
+              "minimumNumberOfCharsPerLine": 3,
+              "maximumNumberOfCharsPerLine": 24,
+              "separators": [
+                {
+                  "type": "CIMMaplexStackingSeparator",
+                  "separator": " ",
+                  "splitAfter": true
+                },
+                {
+                  "type": "CIMMaplexStackingSeparator",
+                  "separator": ",",
+                  "visible": true,
+                  "splitAfter": true
+                }
+              ],
+              "trimStackingSeparators": true,
+              "preferToStackLongLabels": true
+            },
+            "lineFeatureType": "General",
+            "linePlacementMethod": "OffsetCurvedFromLine",
+            "maximumLabelOverrun": 80,
+            "maximumLabelOverrunUnit": "Point",
+            "measureFromClippedFeatureGeometry": true,
+            "minimumFeatureSizeUnit": "Map",
+            "multiPartOption": "OneLabelPerPart",
+            "offsetAlongLineProperties": {
+              "type": "CIMMaplexOffsetAlongLineProperties",
+              "placementMethod": "BestPositionAlongLine",
+              "labelAnchorPoint": "CenterOfLabel",
+              "distanceUnit": "Percentage",
+              "useLineDirection": true
+            },
+            "pointExternalZonePriorities": {
+              "type": "CIMMaplexExternalZonePriorities",
+              "aboveLeft": 4,
+              "aboveCenter": 2,
+              "aboveRight": 1,
+              "centerRight": 3,
+              "belowRight": 5,
+              "belowCenter": 7,
+              "belowLeft": 8,
+              "centerLeft": 6
+            },
+            "pointPlacementMethod": "AroundPoint",
+            "polygonAnchorPointType": "GeometricCenter",
+            "polygonBoundaryWeight": 0,
+            "polygonExternalZones": {
+              "type": "CIMMaplexExternalZonePriorities",
+              "aboveLeft": 4,
+              "aboveCenter": 2,
+              "aboveRight": 1,
+              "centerRight": 3,
+              "belowRight": 5,
+              "belowCenter": 7,
+              "belowLeft": 8,
+              "centerLeft": 6
+            },
+            "polygonFeatureType": "General",
+            "polygonInternalZones": {
+              "type": "CIMMaplexInternalZonePriorities",
+              "center": 1
+            },
+            "polygonPlacementMethod": "HorizontalInPolygon",
+            "primaryOffset": 1,
+            "primaryOffsetUnit": "Point",
+            "removeAmbiguousLabels": "All",
+            "removeExtraWhiteSpace": true,
+            "repetitionIntervalUnit": "Point",
+            "rotationProperties": {
+              "type": "CIMMaplexRotationProperties",
+              "rotationType": "Arithmetic",
+              "alignmentType": "Straight"
+            },
+            "secondaryOffset": 100,
+            "secondaryOffsetUnit": "Percentage",
+            "strategyPriorities": {
+              "type": "CIMMaplexStrategyPriorities",
+              "stacking": 1,
+              "overrun": 2,
+              "fontCompression": 3,
+              "fontReduction": 4,
+              "abbreviation": 5
+            },
+            "thinningDistanceUnit": "Point",
+            "truncationMarkerCharacter": ".",
+            "truncationMinimumLength": 1,
+            "truncationPreferredCharacters": "aeiou",
+            "truncationExcludedCharacters": "0123456789",
+            "polygonAnchorPointPerimeterInsetUnit": "Point"
+          },
+          "name": "Class 1",
+          "priority": -1,
+          "standardLabelPlacementProperties": {
+            "type": "CIMStandardLabelPlacementProperties",
+            "featureType": "Line",
+            "featureWeight": "None",
+            "labelWeight": "High",
+            "numLabelsOption": "OneLabelPerName",
+            "lineLabelPosition": {
+              "type": "CIMStandardLineLabelPosition",
+              "above": true,
+              "inLine": true,
+              "parallel": true
+            },
+            "lineLabelPriorities": {
+              "type": "CIMStandardLineLabelPriorities",
+              "aboveStart": 3,
+              "aboveAlong": 3,
+              "aboveEnd": 3,
+              "centerStart": 3,
+              "centerAlong": 3,
+              "centerEnd": 3,
+              "belowStart": 3,
+              "belowAlong": 3,
+              "belowEnd": 3
+            },
+            "pointPlacementMethod": "AroundPoint",
+            "pointPlacementPriorities": {
+              "type": "CIMStandardPointPlacementPriorities",
+              "aboveLeft": 2,
+              "aboveCenter": 2,
+              "aboveRight": 1,
+              "centerLeft": 3,
+              "centerRight": 2,
+              "belowLeft": 3,
+              "belowCenter": 3,
+              "belowRight": 2
+            },
+            "rotationType": "Arithmetic",
+            "polygonPlacementMethod": "AlwaysHorizontal"
+          },
+          "textSymbol": {
+            "type": "CIMSymbolReference",
+            "symbol": {
+              "type": "CIMTextSymbol",
+              "blockProgression": "TTB",
+              "depth3D": 1,
+              "extrapolateBaselines": true,
+              "fontEffects": "Normal",
+              "fontEncoding": "Unicode",
+              "fontFamilyName": "Tahoma",
+              "fontStyleName": "Regular",
+              "fontType": "Unspecified",
+              "haloSize": 1,
+              "height": 10,
+              "hinting": "Default",
+              "horizontalAlignment": "Left",
+              "kerning": true,
+              "letterWidth": 100,
+              "ligatures": true,
+              "lineGapType": "ExtraLeading",
+              "symbol": {
+                "type": "CIMPolygonSymbol",
+                "symbolLayers": [
+                  {
+                    "type": "CIMSolidFill",
+                    "enable": true,
+                    "color": {
+                      "type": "CIMRGBColor",
+                      "values": [
+                        0,
+                        0,
+                        0,
+                        100
+                      ]
+                    }
+                  }
+                ],
+                "angleAlignment": "Map"
+              },
+              "textCase": "Normal",
+              "textDirection": "LTR",
+              "verticalAlignment": "Bottom",
+              "verticalGlyphOrientation": "Right",
+              "wordSpacing": 100,
+              "billboardMode3D": "FaceNearPlane"
+            }
+          },
+          "useCodedValue": true,
+          "visibility": true,
+          "iD": -1
+        }
+      ],
+      "renderer": {
+        "type": "CIMUniqueValueRenderer",
+        "sampleSize": 10000,
+        "colorRamp": {
+          "type": "CIMRandomHSVColorRamp",
+          "colorSpace": {
+            "type": "CIMICCColorSpace",
+            "url": "Default RGB"
+          },
+          "maxH": 360,
+          "minS": 15,
+          "maxS": 30,
+          "minV": 99,
+          "maxV": 100,
+          "minAlpha": 100,
+          "maxAlpha": 100
+        },
+        "defaultLabel": "<all other values>",
+        "defaultSymbol": {
+          "type": "CIMSymbolReference",
+          "symbol": {
+            "type": "CIMPolygonSymbol",
+            "symbolLayers": [
+              {
+                "type": "CIMSolidStroke",
+                "enable": true,
+                "capStyle": "Round",
+                "joinStyle": "Round",
+                "lineStyle3D": "Strip",
+                "miterLimit": 10,
+                "width": 0.14,
+                "height3D": 1,
+                "anchor3D": "Center",
+                "color": {
+                  "type": "CIMRGBColor",
+                  "values": [
+                    140,
+                    140,
+                    140,
+                    100
+                  ]
+                }
+              },
+              {
+                "type": "CIMSolidFill",
+                "enable": true,
+                "color": {
+                  "type": "CIMRGBColor",
+                  "values": [
+                    130,
+                    130,
+                    130,
+                    100
+                  ]
+                }
+              }
+            ],
+            "angleAlignment": "Map"
+          }
+        },
+        "defaultSymbolPatch": "Default",
+        "fields": [
+          "main.%RATING_TABLE_ALIAS%.%RATING_COLUMN%"
+        ],
+        "groups": [
+          {
+            "type": "CIMUniqueValueGroup",
+            "classes": [
+              {
+                "type": "CIMUniqueValueClass",
+                "label": "<Null>",
+                "patch": "Default",
+                "symbol": {
+                  "type": "CIMSymbolReference",
+                  "symbol": {
+                    "type": "CIMPolygonSymbol",
+                    "symbolLayers": [
+                      {
+                        "type": "CIMSolidStroke",
+                        "enable": true,
+                        "capStyle": "Round",
+                        "joinStyle": "Round",
+                        "lineStyle3D": "Strip",
+                        "miterLimit": 10,
+                        "width": 0.14,
+                        "height3D": 1,
+                        "anchor3D": "Center",
+                        "color": {
+                          "type": "CIMRGBColor",
+                          "values": [
+                            140,
+                            140,
+                            140,
+                            100
+                          ]
+                        }
+                      },
+                      {
+                        "type": "CIMSolidFill",
+                        "enable": true,
+                        "color": {
+                          "type": "CIMHSVColor",
+                          "values": [
+                            179.26,
+                            18.41,
+                            99.3,
+                            100
+                          ]
+                        }
+                      }
+                    ],
+                    "angleAlignment": "Map"
+                  }
+                },
+                "values": [
+                  {
+                    "type": "CIMUniqueValue",
+                    "fieldValues": [
+                      "<Null>"
+                    ]
+                  }
+                ],
+                "visible": true
+              },
+              {
+                "type": "CIMUniqueValueClass",
+                "label": "Coarse-loamy, siliceous, active, acid, thermic Typic Fluvaquents",
+                "patch": "Default",
+                "symbol": {
+                  "type": "CIMSymbolReference",
+                  "symbol": {
+                    "type": "CIMPolygonSymbol",
+                    "symbolLayers": [
+                      {
+                        "type": "CIMSolidStroke",
+                        "enable": true,
+                        "capStyle": "Round",
+                        "joinStyle": "Round",
+                        "lineStyle3D": "Strip",
+                        "miterLimit": 10,
+                        "width": 0.14,
+                        "height3D": 1,
+                        "anchor3D": "Center",
+                        "color": {
+                          "type": "CIMRGBColor",
+                          "values": [
+                            140,
+                            140,
+                            140,
+                            100
+                          ]
+                        }
+                      },
+                      {
+                        "type": "CIMSolidFill",
+                        "enable": true,
+                        "color": {
+                          "type": "CIMHSVColor",
+                          "values": [
+                            295.7,
+                            28.15,
+                            99.85,
+                            100
+                          ]
+                        }
+                      }
+                    ],
+                    "angleAlignment": "Map"
+                  }
+                },
+                "values": [
+                  {
+                    "type": "CIMUniqueValue",
+                    "fieldValues": [
+                      "Coarse-loamy, siliceous, active, acid, thermic Typic Fluvaquents"
+                    ]
+                  }
+                ],
+                "visible": true
+              },
+              {
+                "type": "CIMUniqueValueClass",
+                "label": "Coarse-loamy, siliceous, semiactive, thermic Aquic Paleudults",
+                "patch": "Default",
+                "symbol": {
+                  "type": "CIMSymbolReference",
+                  "symbol": {
+                    "type": "CIMPolygonSymbol",
+                    "symbolLayers": [
+                      {
+                        "type": "CIMSolidStroke",
+                        "enable": true,
+                        "capStyle": "Round",
+                        "joinStyle": "Round",
+                        "lineStyle3D": "Strip",
+                        "miterLimit": 10,
+                        "width": 0.14,
+                        "height3D": 1,
+                        "anchor3D": "Center",
+                        "color": {
+                          "type": "CIMRGBColor",
+                          "values": [
+                            140,
+                            140,
+                            140,
+                            100
+                          ]
+                        }
+                      },
+                      {
+                        "type": "CIMSolidFill",
+                        "enable": true,
+                        "color": {
+                          "type": "CIMHSVColor",
+                          "values": [
+                            19.19,
+                            29.99,
+                            99.6,
+                            100
+                          ]
+                        }
+                      }
+                    ],
+                    "angleAlignment": "Map"
+                  }
+                },
+                "values": [
+                  {
+                    "type": "CIMUniqueValue",
+                    "fieldValues": [
+                      "Coarse-loamy, siliceous, semiactive, thermic Aquic Paleudults"
+                    ]
+                  }
+                ],
+                "visible": true
+              },
+              {
+                "type": "CIMUniqueValueClass",
+                "label": "Coarse-loamy, siliceous, semiactive, thermic Typic Paleudults",
+                "patch": "Default",
+                "symbol": {
+                  "type": "CIMSymbolReference",
+                  "symbol": {
+                    "type": "CIMPolygonSymbol",
+                    "symbolLayers": [
+                      {
+                        "type": "CIMSolidStroke",
+                        "enable": true,
+                        "capStyle": "Round",
+                        "joinStyle": "Round",
+                        "lineStyle3D": "Strip",
+                        "miterLimit": 10,
+                        "width": 0.14,
+                        "height3D": 1,
+                        "anchor3D": "Center",
+                        "color": {
+                          "type": "CIMRGBColor",
+                          "values": [
+                            140,
+                            140,
+                            140,
+                            100
+                          ]
+                        }
+                      },
+                      {
+                        "type": "CIMSolidFill",
+                        "enable": true,
+                        "color": {
+                          "type": "CIMHSVColor",
+                          "values": [
+                            85.71,
+                            29.59,
+                            99.63,
+                            100
+                          ]
+                        }
+                      }
+                    ],
+                    "angleAlignment": "Map"
+                  }
+                },
+                "values": [
+                  {
+                    "type": "CIMUniqueValue",
+                    "fieldValues": [
+                      "Coarse-loamy, siliceous, semiactive, thermic Typic Paleudults"
+                    ]
+                  }
+                ],
+                "visible": true
+              },
+              {
+                "type": "CIMUniqueValueClass",
+                "label": "Coarse-loamy, siliceous, subactive, thermic Rhodic Paleudults",
+                "patch": "Default",
+                "symbol": {
+                  "type": "CIMSymbolReference",
+                  "symbol": {
+                    "type": "CIMPolygonSymbol",
+                    "symbolLayers": [
+                      {
+                        "type": "CIMSolidStroke",
+                        "enable": true,
+                        "capStyle": "Round",
+                        "joinStyle": "Round",
+                        "lineStyle3D": "Strip",
+                        "miterLimit": 10,
+                        "width": 0.14,
+                        "height3D": 1,
+                        "anchor3D": "Center",
+                        "color": {
+                          "type": "CIMRGBColor",
+                          "values": [
+                            140,
+                            140,
+                            140,
+                            100
+                          ]
+                        }
+                      },
+                      {
+                        "type": "CIMSolidFill",
+                        "enable": true,
+                        "color": {
+                          "type": "CIMHSVColor",
+                          "values": [
+                            228.67,
+                            26.61,
+                            99.77,
+                            100
+                          ]
+                        }
+                      }
+                    ],
+                    "angleAlignment": "Map"
+                  }
+                },
+                "values": [
+                  {
+                    "type": "CIMUniqueValue",
+                    "fieldValues": [
+                      "Coarse-loamy, siliceous, subactive, thermic Rhodic Paleudults"
+                    ]
+                  }
+                ],
+                "visible": true
+              },
+              {
+                "type": "CIMUniqueValueClass",
+                "label": "Coarse-loamy, siliceous, subactive, thermic Typic Paleudults",
+                "patch": "Default",
+                "symbol": {
+                  "type": "CIMSymbolReference",
+                  "symbol": {
+                    "type": "CIMPolygonSymbol",
+                    "symbolLayers": [
+                      {
+                        "type": "CIMSolidStroke",
+                        "enable": true,
+                        "capStyle": "Round",
+                        "joinStyle": "Round",
+                        "lineStyle3D": "Strip",
+                        "miterLimit": 10,
+                        "width": 0.14,
+                        "height3D": 1,
+                        "anchor3D": "Center",
+                        "color": {
+                          "type": "CIMRGBColor",
+                          "values": [
+                            140,
+                            140,
+                            140,
+                            100
+                          ]
+                        }
+                      },
+                      {
+                        "type": "CIMSolidFill",
+                        "enable": true,
+                        "color": {
+                          "type": "CIMHSVColor",
+                          "values": [
+                            326.67,
+                            16.51,
+                            99.16,
+                            100
+                          ]
+                        }
+                      }
+                    ],
+                    "angleAlignment": "Map"
+                  }
+                },
+                "values": [
+                  {
+                    "type": "CIMUniqueValue",
+                    "fieldValues": [
+                      "Coarse-loamy, siliceous, subactive, thermic Typic Paleudults"
+                    ]
+                  }
+                ],
+                "visible": true
+              },
+              {
+                "type": "CIMUniqueValueClass",
+                "label": "Fine, kaolinitic, thermic Typic Kandiudults",
+                "patch": "Default",
+                "symbol": {
+                  "type": "CIMSymbolReference",
+                  "symbol": {
+                    "type": "CIMPolygonSymbol",
+                    "symbolLayers": [
+                      {
+                        "type": "CIMSolidStroke",
+                        "enable": true,
+                        "capStyle": "Round",
+                        "joinStyle": "Round",
+                        "lineStyle3D": "Strip",
+                        "miterLimit": 10,
+                        "width": 0.14,
+                        "height3D": 1,
+                        "anchor3D": "Center",
+                        "color": {
+                          "type": "CIMRGBColor",
+                          "values": [
+                            140,
+                            140,
+                            140,
+                            100
+                          ]
+                        }
+                      },
+                      {
+                        "type": "CIMSolidFill",
+                        "enable": true,
+                        "color": {
+                          "type": "CIMHSVColor",
+                          "values": [
+                            58.27,
+                            16.98,
+                            99.17,
+                            100
+                          ]
+                        }
+                      }
+                    ],
+                    "angleAlignment": "Map"
+                  }
+                },
+                "values": [
+                  {
+                    "type": "CIMUniqueValue",
+                    "fieldValues": [
+                      "Fine, kaolinitic, thermic Typic Kandiudults"
+                    ]
+                  }
+                ],
+                "visible": true
+              },
+              {
+                "type": "CIMUniqueValueClass",
+                "label": "Fine, kaolinitic, thermic Typic Paleaquults",
+                "patch": "Default",
+                "symbol": {
+                  "type": "CIMSymbolReference",
+                  "symbol": {
+                    "type": "CIMPolygonSymbol",
+                    "symbolLayers": [
+                      {
+                        "type": "CIMSolidStroke",
+                        "enable": true,
+                        "capStyle": "Round",
+                        "joinStyle": "Round",
+                        "lineStyle3D": "Strip",
+                        "miterLimit": 10,
+                        "width": 0.14,
+                        "height3D": 1,
+                        "anchor3D": "Center",
+                        "color": {
+                          "type": "CIMRGBColor",
+                          "values": [
+                            140,
+                            140,
+                            140,
+                            100
+                          ]
+                        }
+                      },
+                      {
+                        "type": "CIMSolidFill",
+                        "enable": true,
+                        "color": {
+                          "type": "CIMHSVColor",
+                          "values": [
+                            137.86,
+                            21.12,
+                            99.86,
+                            100
+                          ]
+                        }
+                      }
+                    ],
+                    "angleAlignment": "Map"
+                  }
+                },
+                "values": [
+                  {
+                    "type": "CIMUniqueValue",
+                    "fieldValues": [
+                      "Fine, kaolinitic, thermic Typic Paleaquults"
+                    ]
+                  }
+                ],
+                "visible": true
+              },
+              {
+                "type": "CIMUniqueValueClass",
+                "label": "Fine, mixed, active, acid, thermic Typic Epiaquepts",
+                "patch": "Default",
+                "symbol": {
+                  "type": "CIMSymbolReference",
+                  "symbol": {
+                    "type": "CIMPolygonSymbol",
+                    "symbolLayers": [
+                      {
+                        "type": "CIMSolidStroke",
+                        "enable": true,
+                        "capStyle": "Round",
+                        "joinStyle": "Round",
+                        "lineStyle3D": "Strip",
+                        "miterLimit": 10,
+                        "width": 0.14,
+                        "height3D": 1,
+                        "anchor3D": "Center",
+                        "color": {
+                          "type": "CIMRGBColor",
+                          "values": [
+                            140,
+                            140,
+                            140,
+                            100
+                          ]
+                        }
+                      },
+                      {
+                        "type": "CIMSolidFill",
+                        "enable": true,
+                        "color": {
+                          "type": "CIMHSVColor",
+                          "values": [
+                            350.15,
+                            29.84,
+                            99.69,
+                            100
+                          ]
+                        }
+                      }
+                    ],
+                    "angleAlignment": "Map"
+                  }
+                },
+                "values": [
+                  {
+                    "type": "CIMUniqueValue",
+                    "fieldValues": [
+                      "Fine, mixed, active, acid, thermic Typic Epiaquepts"
+                    ]
+                  }
+                ],
+                "visible": true
+              },
+              {
+                "type": "CIMUniqueValueClass",
+                "label": "Fine, mixed, active, thermic Ultic Hapludalfs",
+                "patch": "Default",
+                "symbol": {
+                  "type": "CIMSymbolReference",
+                  "symbol": {
+                    "type": "CIMPolygonSymbol",
+                    "symbolLayers": [
+                      {
+                        "type": "CIMSolidStroke",
+                        "enable": true,
+                        "capStyle": "Round",
+                        "joinStyle": "Round",
+                        "lineStyle3D": "Strip",
+                        "miterLimit": 10,
+                        "width": 0.14,
+                        "height3D": 1,
+                        "anchor3D": "Center",
+                        "color": {
+                          "type": "CIMRGBColor",
+                          "values": [
+                            140,
+                            140,
+                            140,
+                            100
+                          ]
+                        }
+                      },
+                      {
+                        "type": "CIMSolidFill",
+                        "enable": true,
+                        "color": {
+                          "type": "CIMHSVColor",
+                          "values": [
+                            215.27,
+                            17.41,
+                            99.45,
+                            100
+                          ]
+                        }
+                      }
+                    ],
+                    "angleAlignment": "Map"
+                  }
+                },
+                "values": [
+                  {
+                    "type": "CIMUniqueValue",
+                    "fieldValues": [
+                      "Fine, mixed, active, thermic Ultic Hapludalfs"
+                    ]
+                  }
+                ],
+                "visible": true
+              },
+              {
+                "type": "CIMUniqueValueClass",
+                "label": "Fine, mixed, semiactive, thermic Typic Endoaquults",
+                "patch": "Default",
+                "symbol": {
+                  "type": "CIMSymbolReference",
+                  "symbol": {
+                    "type": "CIMPolygonSymbol",
+                    "symbolLayers": [
+                      {
+                        "type": "CIMSolidStroke",
+                        "enable": true,
+                        "capStyle": "Round",
+                        "joinStyle": "Round",
+                        "lineStyle3D": "Strip",
+                        "miterLimit": 10,
+                        "width": 0.14,
+                        "height3D": 1,
+                        "anchor3D": "Center",
+                        "color": {
+                          "type": "CIMRGBColor",
+                          "values": [
+                            140,
+                            140,
+                            140,
+                            100
+                          ]
+                        }
+                      },
+                      {
+                        "type": "CIMSolidFill",
+                        "enable": true,
+                        "color": {
+                          "type": "CIMHSVColor",
+                          "values": [
+                            120.41,
+                            29.82,
+                            99.05,
+                            100
+                          ]
+                        }
+                      }
+                    ],
+                    "angleAlignment": "Map"
+                  }
+                },
+                "values": [
+                  {
+                    "type": "CIMUniqueValue",
+                    "fieldValues": [
+                      "Fine, mixed, semiactive, thermic Typic Endoaquults"
+                    ]
+                  }
+                ],
+                "visible": true
+              },
+              {
+                "type": "CIMUniqueValueClass",
+                "label": "Fine, mixed, semiactive, thermic Typic Hapludults",
+                "patch": "Default",
+                "symbol": {
+                  "type": "CIMSymbolReference",
+                  "symbol": {
+                    "type": "CIMPolygonSymbol",
+                    "symbolLayers": [
+                      {
+                        "type": "CIMSolidStroke",
+                        "enable": true,
+                        "capStyle": "Round",
+                        "joinStyle": "Round",
+                        "lineStyle3D": "Strip",
+                        "miterLimit": 10,
+                        "width": 0.14,
+                        "height3D": 1,
+                        "anchor3D": "Center",
+                        "color": {
+                          "type": "CIMRGBColor",
+                          "values": [
+                            140,
+                            140,
+                            140,
+                            100
+                          ]
+                        }
+                      },
+                      {
+                        "type": "CIMSolidFill",
+                        "enable": true,
+                        "color": {
+                          "type": "CIMHSVColor",
+                          "values": [
+                            7.73,
+                            15.11,
+                            99.36,
+                            100
+                          ]
+                        }
+                      }
+                    ],
+                    "angleAlignment": "Map"
+                  }
+                },
+                "values": [
+                  {
+                    "type": "CIMUniqueValue",
+                    "fieldValues": [
+                      "Fine, mixed, semiactive, thermic Typic Hapludults"
+                    ]
+                  }
+                ],
+                "visible": true
+              },
+              {
+                "type": "CIMUniqueValueClass",
+                "label": "Fine, mixed, semiactive, thermic Typic Paleudults",
+                "patch": "Default",
+                "symbol": {
+                  "type": "CIMSymbolReference",
+                  "symbol": {
+                    "type": "CIMPolygonSymbol",
+                    "symbolLayers": [
+                      {
+                        "type": "CIMSolidStroke",
+                        "enable": true,
+                        "capStyle": "Round",
+                        "joinStyle": "Round",
+                        "lineStyle3D": "Strip",
+                        "miterLimit": 10,
+                        "width": 0.14,
+                        "height3D": 1,
+                        "anchor3D": "Center",
+                        "color": {
+                          "type": "CIMRGBColor",
+                          "values": [
+                            140,
+                            140,
+                            140,
+                            100
+                          ]
+                        }
+                      },
+                      {
+                        "type": "CIMSolidFill",
+                        "enable": true,
+                        "color": {
+                          "type": "CIMHSVColor",
+                          "values": [
+                            242.41,
+                            29.79,
+                            99.71,
+                            100
+                          ]
+                        }
+                      }
+                    ],
+                    "angleAlignment": "Map"
+                  }
+                },
+                "values": [
+                  {
+                    "type": "CIMUniqueValue",
+                    "fieldValues": [
+                      "Fine, mixed, semiactive, thermic Typic Paleudults"
+                    ]
+                  }
+                ],
+                "visible": true
+              },
+              {
+                "type": "CIMUniqueValueClass",
+                "label": "Fine-loamy, kaolinitic, thermic Typic Kandiudults",
+                "patch": "Default",
+                "symbol": {
+                  "type": "CIMSymbolReference",
+                  "symbol": {
+                    "type": "CIMPolygonSymbol",
+                    "symbolLayers": [
+                      {
+                        "type": "CIMSolidStroke",
+                        "enable": true,
+                        "capStyle": "Round",
+                        "joinStyle": "Round",
+                        "lineStyle3D": "Strip",
+                        "miterLimit": 10,
+                        "width": 0.14,
+                        "height3D": 1,
+                        "anchor3D": "Center",
+                        "color": {
+                          "type": "CIMRGBColor",
+                          "values": [
+                            140,
+                            140,
+                            140,
+                            100
+                          ]
+                        }
+                      },
+                      {
+                        "type": "CIMSolidFill",
+                        "enable": true,
+                        "color": {
+                          "type": "CIMHSVColor",
+                          "values": [
+                            271.87,
+                            18.66,
+                            99.07,
+                            100
+                          ]
+                        }
+                      }
+                    ],
+                    "angleAlignment": "Map"
+                  }
+                },
+                "values": [
+                  {
+                    "type": "CIMUniqueValue",
+                    "fieldValues": [
+                      "Fine-loamy, kaolinitic, thermic Typic Kandiudults"
+                    ]
+                  }
+                ],
+                "visible": true
+              },
+              {
+                "type": "CIMUniqueValueClass",
+                "label": "Fine-loamy, mixed, semiactive, thermic Aquic Hapludults",
+                "patch": "Default",
+                "symbol": {
+                  "type": "CIMSymbolReference",
+                  "symbol": {
+                    "type": "CIMPolygonSymbol",
+                    "symbolLayers": [
+                      {
+                        "type": "CIMSolidStroke",
+                        "enable": true,
+                        "capStyle": "Round",
+                        "joinStyle": "Round",
+                        "lineStyle3D": "Strip",
+                        "miterLimit": 10,
+                        "width": 0.14,
+                        "height3D": 1,
+                        "anchor3D": "Center",
+                        "color": {
+                          "type": "CIMRGBColor",
+                          "values": [
+                            140,
+                            140,
+                            140,
+                            100
+                          ]
+                        }
+                      },
+                      {
+                        "type": "CIMSolidFill",
+                        "enable": true,
+                        "color": {
+                          "type": "CIMHSVColor",
+                          "values": [
+                            320.83,
+                            28.11,
+                            99.09,
+                            100
+                          ]
+                        }
+                      }
+                    ],
+                    "angleAlignment": "Map"
+                  }
+                },
+                "values": [
+                  {
+                    "type": "CIMUniqueValue",
+                    "fieldValues": [
+                      "Fine-loamy, mixed, semiactive, thermic Aquic Hapludults"
+                    ]
+                  }
+                ],
+                "visible": true
+              },
+              {
+                "type": "CIMUniqueValueClass",
+                "label": "Fine-loamy, mixed, semiactive, thermic Typic Hapludults",
+                "patch": "Default",
+                "symbol": {
+                  "type": "CIMSymbolReference",
+                  "symbol": {
+                    "type": "CIMPolygonSymbol",
+                    "symbolLayers": [
+                      {
+                        "type": "CIMSolidStroke",
+                        "enable": true,
+                        "capStyle": "Round",
+                        "joinStyle": "Round",
+                        "lineStyle3D": "Strip",
+                        "miterLimit": 10,
+                        "width": 0.14,
+                        "height3D": 1,
+                        "anchor3D": "Center",
+                        "color": {
+                          "type": "CIMRGBColor",
+                          "values": [
+                            140,
+                            140,
+                            140,
+                            100
+                          ]
+                        }
+                      },
+                      {
+                        "type": "CIMSolidFill",
+                        "enable": true,
+                        "color": {
+                          "type": "CIMHSVColor",
+                          "values": [
+                            88.48,
+                            20.18,
+                            99.78,
+                            100
+                          ]
+                        }
+                      }
+                    ],
+                    "angleAlignment": "Map"
+                  }
+                },
+                "values": [
+                  {
+                    "type": "CIMUniqueValue",
+                    "fieldValues": [
+                      "Fine-loamy, mixed, semiactive, thermic Typic Hapludults"
+                    ]
+                  }
+                ],
+                "visible": true
+              },
+              {
+                "type": "CIMUniqueValueClass",
+                "label": "Fine-loamy, mixed, thermic Fluventic Dystrochrepts",
+                "patch": "Default",
+                "symbol": {
+                  "type": "CIMSymbolReference",
+                  "symbol": {
+                    "type": "CIMPolygonSymbol",
+                    "symbolLayers": [
+                      {
+                        "type": "CIMSolidStroke",
+                        "enable": true,
+                        "capStyle": "Round",
+                        "joinStyle": "Round",
+                        "lineStyle3D": "Strip",
+                        "miterLimit": 10,
+                        "width": 0.14,
+                        "height3D": 1,
+                        "anchor3D": "Center",
+                        "color": {
+                          "type": "CIMRGBColor",
+                          "values": [
+                            140,
+                            140,
+                            140,
+                            100
+                          ]
+                        }
+                      },
+                      {
+                        "type": "CIMSolidFill",
+                        "enable": true,
+                        "color": {
+                          "type": "CIMHSVColor",
+                          "values": [
+                            63.45,
+                            29.88,
+                            99.55,
+                            100
+                          ]
+                        }
+                      }
+                    ],
+                    "angleAlignment": "Map"
+                  }
+                },
+                "values": [
+                  {
+                    "type": "CIMUniqueValue",
+                    "fieldValues": [
+                      "Fine-loamy, mixed, thermic Fluventic Dystrochrepts"
+                    ]
+                  }
+                ],
+                "visible": true
+              },
+              {
+                "type": "CIMUniqueValueClass",
+                "label": "Fine-loamy, siliceous, active, thermic Aquic Paleudalfs",
+                "patch": "Default",
+                "symbol": {
+                  "type": "CIMSymbolReference",
+                  "symbol": {
+                    "type": "CIMPolygonSymbol",
+                    "symbolLayers": [
+                      {
+                        "type": "CIMSolidStroke",
+                        "enable": true,
+                        "capStyle": "Round",
+                        "joinStyle": "Round",
+                        "lineStyle3D": "Strip",
+                        "miterLimit": 10,
+                        "width": 0.14,
+                        "height3D": 1,
+                        "anchor3D": "Center",
+                        "color": {
+                          "type": "CIMRGBColor",
+                          "values": [
+                            140,
+                            140,
+                            140,
+                            100
+                          ]
+                        }
+                      },
+                      {
+                        "type": "CIMSolidFill",
+                        "enable": true,
+                        "color": {
+                          "type": "CIMHSVColor",
+                          "values": [
+                            35.53,
+                            24.49,
+                            99.02,
+                            100
+                          ]
+                        }
+                      }
+                    ],
+                    "angleAlignment": "Map"
+                  }
+                },
+                "values": [
+                  {
+                    "type": "CIMUniqueValue",
+                    "fieldValues": [
+                      "Fine-loamy, siliceous, active, thermic Aquic Paleudalfs"
+                    ]
+                  }
+                ],
+                "visible": true
+              },
+              {
+                "type": "CIMUniqueValueClass",
+                "label": "Fine-loamy, siliceous, active, thermic Typic Endoaquults",
+                "patch": "Default",
+                "symbol": {
+                  "type": "CIMSymbolReference",
+                  "symbol": {
+                    "type": "CIMPolygonSymbol",
+                    "symbolLayers": [
+                      {
+                        "type": "CIMSolidStroke",
+                        "enable": true,
+                        "capStyle": "Round",
+                        "joinStyle": "Round",
+                        "lineStyle3D": "Strip",
+                        "miterLimit": 10,
+                        "width": 0.14,
+                        "height3D": 1,
+                        "anchor3D": "Center",
+                        "color": {
+                          "type": "CIMRGBColor",
+                          "values": [
+                            140,
+                            140,
+                            140,
+                            100
+                          ]
+                        }
+                      },
+                      {
+                        "type": "CIMSolidFill",
+                        "enable": true,
+                        "color": {
+                          "type": "CIMHSVColor",
+                          "values": [
+                            164.43,
+                            26.64,
+                            99.46,
+                            100
+                          ]
+                        }
+                      }
+                    ],
+                    "angleAlignment": "Map"
+                  }
+                },
+                "values": [
+                  {
+                    "type": "CIMUniqueValue",
+                    "fieldValues": [
+                      "Fine-loamy, siliceous, active, thermic Typic Endoaquults"
+                    ]
+                  }
+                ],
+                "visible": true
+              },
+              {
+                "type": "CIMUniqueValueClass",
+                "label": "Fine-loamy, siliceous, semiactive, thermic Typic Paleaquults",
+                "patch": "Default",
+                "symbol": {
+                  "type": "CIMSymbolReference",
+                  "symbol": {
+                    "type": "CIMPolygonSymbol",
+                    "symbolLayers": [
+                      {
+                        "type": "CIMSolidStroke",
+                        "enable": true,
+                        "capStyle": "Round",
+                        "joinStyle": "Round",
+                        "lineStyle3D": "Strip",
+                        "miterLimit": 10,
+                        "width": 0.14,
+                        "height3D": 1,
+                        "anchor3D": "Center",
+                        "color": {
+                          "type": "CIMRGBColor",
+                          "values": [
+                            140,
+                            140,
+                            140,
+                            100
+                          ]
+                        }
+                      },
+                      {
+                        "type": "CIMSolidFill",
+                        "enable": true,
+                        "color": {
+                          "type": "CIMHSVColor",
+                          "values": [
+                            136.31,
+                            27.92,
+                            99,
+                            100
+                          ]
+                        }
+                      }
+                    ],
+                    "angleAlignment": "Map"
+                  }
+                },
+                "values": [
+                  {
+                    "type": "CIMUniqueValue",
+                    "fieldValues": [
+                      "Fine-loamy, siliceous, semiactive, thermic Typic Paleaquults"
+                    ]
+                  }
+                ],
+                "visible": true
+              },
+              {
+                "type": "CIMUniqueValueClass",
+                "label": "Fine-loamy, siliceous, semiactive, thermic Typic Paleudults",
+                "patch": "Default",
+                "symbol": {
+                  "type": "CIMSymbolReference",
+                  "symbol": {
+                    "type": "CIMPolygonSymbol",
+                    "symbolLayers": [
+                      {
+                        "type": "CIMSolidStroke",
+                        "enable": true,
+                        "capStyle": "Round",
+                        "joinStyle": "Round",
+                        "lineStyle3D": "Strip",
+                        "miterLimit": 10,
+                        "width": 0.14,
+                        "height3D": 1,
+                        "anchor3D": "Center",
+                        "color": {
+                          "type": "CIMRGBColor",
+                          "values": [
+                            140,
+                            140,
+                            140,
+                            100
+                          ]
+                        }
+                      },
+                      {
+                        "type": "CIMSolidFill",
+                        "enable": true,
+                        "color": {
+                          "type": "CIMHSVColor",
+                          "values": [
+                            215.19,
+                            28.65,
+                            99.24,
+                            100
+                          ]
+                        }
+                      }
+                    ],
+                    "angleAlignment": "Map"
+                  }
+                },
+                "values": [
+                  {
+                    "type": "CIMUniqueValue",
+                    "fieldValues": [
+                      "Fine-loamy, siliceous, semiactive, thermic Typic Paleudults"
+                    ]
+                  }
+                ],
+                "visible": true
+              },
+              {
+                "type": "CIMUniqueValueClass",
+                "label": "Fine-loamy, siliceous, subactive, thermic Rhodic Paleudults",
+                "patch": "Default",
+                "symbol": {
+                  "type": "CIMSymbolReference",
+                  "symbol": {
+                    "type": "CIMPolygonSymbol",
+                    "symbolLayers": [
+                      {
+                        "type": "CIMSolidStroke",
+                        "enable": true,
+                        "capStyle": "Round",
+                        "joinStyle": "Round",
+                        "lineStyle3D": "Strip",
+                        "miterLimit": 10,
+                        "width": 0.14,
+                        "height3D": 1,
+                        "anchor3D": "Center",
+                        "color": {
+                          "type": "CIMRGBColor",
+                          "values": [
+                            140,
+                            140,
+                            140,
+                            100
+                          ]
+                        }
+                      },
+                      {
+                        "type": "CIMSolidFill",
+                        "enable": true,
+                        "color": {
+                          "type": "CIMHSVColor",
+                          "values": [
+                            238.48,
+                            16.78,
+                            99.5,
+                            100
+                          ]
+                        }
+                      }
+                    ],
+                    "angleAlignment": "Map"
+                  }
+                },
+                "values": [
+                  {
+                    "type": "CIMUniqueValue",
+                    "fieldValues": [
+                      "Fine-loamy, siliceous, subactive, thermic Rhodic Paleudults"
+                    ]
+                  }
+                ],
+                "visible": true
+              },
+              {
+                "type": "CIMUniqueValueClass",
+                "label": "Fine-loamy, siliceous, subactive, thermic Typic Hapludults",
+                "patch": "Default",
+                "symbol": {
+                  "type": "CIMSymbolReference",
+                  "symbol": {
+                    "type": "CIMPolygonSymbol",
+                    "symbolLayers": [
+                      {
+                        "type": "CIMSolidStroke",
+                        "enable": true,
+                        "capStyle": "Round",
+                        "joinStyle": "Round",
+                        "lineStyle3D": "Strip",
+                        "miterLimit": 10,
+                        "width": 0.14,
+                        "height3D": 1,
+                        "anchor3D": "Center",
+                        "color": {
+                          "type": "CIMRGBColor",
+                          "values": [
+                            140,
+                            140,
+                            140,
+                            100
+                          ]
+                        }
+                      },
+                      {
+                        "type": "CIMSolidFill",
+                        "enable": true,
+                        "color": {
+                          "type": "CIMHSVColor",
+                          "values": [
+                            356.6,
+                            22.34,
+                            99.47,
+                            100
+                          ]
+                        }
+                      }
+                    ],
+                    "angleAlignment": "Map"
+                  }
+                },
+                "values": [
+                  {
+                    "type": "CIMUniqueValue",
+                    "fieldValues": [
+                      "Fine-loamy, siliceous, subactive, thermic Typic Hapludults"
+                    ]
+                  }
+                ],
+                "visible": true
+              },
+              {
+                "type": "CIMUniqueValueClass",
+                "label": "Fine-loamy, siliceous, subactive, thermic Typic Paleudults",
+                "patch": "Default",
+                "symbol": {
+                  "type": "CIMSymbolReference",
+                  "symbol": {
+                    "type": "CIMPolygonSymbol",
+                    "symbolLayers": [
+                      {
+                        "type": "CIMSolidStroke",
+                        "enable": true,
+                        "capStyle": "Round",
+                        "joinStyle": "Round",
+                        "lineStyle3D": "Strip",
+                        "miterLimit": 10,
+                        "width": 0.14,
+                        "height3D": 1,
+                        "anchor3D": "Center",
+                        "color": {
+                          "type": "CIMRGBColor",
+                          "values": [
+                            140,
+                            140,
+                            140,
+                            100
+                          ]
+                        }
+                      },
+                      {
+                        "type": "CIMSolidFill",
+                        "enable": true,
+                        "color": {
+                          "type": "CIMHSVColor",
+                          "values": [
+                            275.45,
+                            25.19,
+                            99.34,
+                            100
+                          ]
+                        }
+                      }
+                    ],
+                    "angleAlignment": "Map"
+                  }
+                },
+                "values": [
+                  {
+                    "type": "CIMUniqueValue",
+                    "fieldValues": [
+                      "Fine-loamy, siliceous, subactive, thermic Typic Paleudults"
+                    ]
+                  }
+                ],
+                "visible": true
+              },
+              {
+                "type": "CIMUniqueValueClass",
+                "label": "Fine-silty, carbonatic, thermic Rendollic Eutrudepts",
+                "patch": "Default",
+                "symbol": {
+                  "type": "CIMSymbolReference",
+                  "symbol": {
+                    "type": "CIMPolygonSymbol",
+                    "symbolLayers": [
+                      {
+                        "type": "CIMSolidStroke",
+                        "enable": true,
+                        "capStyle": "Round",
+                        "joinStyle": "Round",
+                        "lineStyle3D": "Strip",
+                        "miterLimit": 10,
+                        "width": 0.14,
+                        "height3D": 1,
+                        "anchor3D": "Center",
+                        "color": {
+                          "type": "CIMRGBColor",
+                          "values": [
+                            140,
+                            140,
+                            140,
+                            100
+                          ]
+                        }
+                      },
+                      {
+                        "type": "CIMSolidFill",
+                        "enable": true,
+                        "color": {
+                          "type": "CIMHSVColor",
+                          "values": [
+                            304.03,
+                            20.63,
+                            99.97,
+                            100
+                          ]
+                        }
+                      }
+                    ],
+                    "angleAlignment": "Map"
+                  }
+                },
+                "values": [
+                  {
+                    "type": "CIMUniqueValue",
+                    "fieldValues": [
+                      "Fine-silty, carbonatic, thermic Rendollic Eutrudepts"
+                    ]
+                  }
+                ],
+                "visible": true
+              },
+              {
+                "type": "CIMUniqueValueClass",
+                "label": "Loamy, kaolinitic, thermic Arenic Kandiudults",
+                "patch": "Default",
+                "symbol": {
+                  "type": "CIMSymbolReference",
+                  "symbol": {
+                    "type": "CIMPolygonSymbol",
+                    "symbolLayers": [
+                      {
+                        "type": "CIMSolidStroke",
+                        "enable": true,
+                        "capStyle": "Round",
+                        "joinStyle": "Round",
+                        "lineStyle3D": "Strip",
+                        "miterLimit": 10,
+                        "width": 0.14,
+                        "height3D": 1,
+                        "anchor3D": "Center",
+                        "color": {
+                          "type": "CIMRGBColor",
+                          "values": [
+                            140,
+                            140,
+                            140,
+                            100
+                          ]
+                        }
+                      },
+                      {
+                        "type": "CIMSolidFill",
+                        "enable": true,
+                        "color": {
+                          "type": "CIMHSVColor",
+                          "values": [
+                            146.95,
+                            15.8,
+                            99.15,
+                            100
+                          ]
+                        }
+                      }
+                    ],
+                    "angleAlignment": "Map"
+                  }
+                },
+                "values": [
+                  {
+                    "type": "CIMUniqueValue",
+                    "fieldValues": [
+                      "Loamy, kaolinitic, thermic Arenic Kandiudults"
+                    ]
+                  }
+                ],
+                "visible": true
+              },
+              {
+                "type": "CIMUniqueValueClass",
+                "label": "Loamy, siliceous, active, thermic Arenic Paleudults",
+                "patch": "Default",
+                "symbol": {
+                  "type": "CIMSymbolReference",
+                  "symbol": {
+                    "type": "CIMPolygonSymbol",
+                    "symbolLayers": [
+                      {
+                        "type": "CIMSolidStroke",
+                        "enable": true,
+                        "capStyle": "Round",
+                        "joinStyle": "Round",
+                        "lineStyle3D": "Strip",
+                        "miterLimit": 10,
+                        "width": 0.14,
+                        "height3D": 1,
+                        "anchor3D": "Center",
+                        "color": {
+                          "type": "CIMRGBColor",
+                          "values": [
+                            140,
+                            140,
+                            140,
+                            100
+                          ]
+                        }
+                      },
+                      {
+                        "type": "CIMSolidFill",
+                        "enable": true,
+                        "color": {
+                          "type": "CIMHSVColor",
+                          "values": [
+                            200.95,
+                            28.51,
+                            99.3,
+                            100
+                          ]
+                        }
+                      }
+                    ],
+                    "angleAlignment": "Map"
+                  }
+                },
+                "values": [
+                  {
+                    "type": "CIMUniqueValue",
+                    "fieldValues": [
+                      "Loamy, siliceous, active, thermic Arenic Paleudults"
+                    ]
+                  }
+                ],
+                "visible": true
+              },
+              {
+                "type": "CIMUniqueValueClass",
+                "label": "Loamy, siliceous, semiactive, thermic Grossarenic Paleudults",
+                "patch": "Default",
+                "symbol": {
+                  "type": "CIMSymbolReference",
+                  "symbol": {
+                    "type": "CIMPolygonSymbol",
+                    "symbolLayers": [
+                      {
+                        "type": "CIMSolidStroke",
+                        "enable": true,
+                        "capStyle": "Round",
+                        "joinStyle": "Round",
+                        "lineStyle3D": "Strip",
+                        "miterLimit": 10,
+                        "width": 0.14,
+                        "height3D": 1,
+                        "anchor3D": "Center",
+                        "color": {
+                          "type": "CIMRGBColor",
+                          "values": [
+                            140,
+                            140,
+                            140,
+                            100
+                          ]
+                        }
+                      },
+                      {
+                        "type": "CIMSolidFill",
+                        "enable": true,
+                        "color": {
+                          "type": "CIMHSVColor",
+                          "values": [
+                            335.41,
+                            29.9,
+                            99.57,
+                            100
+                          ]
+                        }
+                      }
+                    ],
+                    "angleAlignment": "Map"
+                  }
+                },
+                "values": [
+                  {
+                    "type": "CIMUniqueValue",
+                    "fieldValues": [
+                      "Loamy, siliceous, semiactive, thermic Grossarenic Paleudults"
+                    ]
+                  }
+                ],
+                "visible": true
+              },
+              {
+                "type": "CIMUniqueValueClass",
+                "label": "Loamy-skeletal, siliceous, semiactive, thermic Typic Hapludults",
+                "patch": "Default",
+                "symbol": {
+                  "type": "CIMSymbolReference",
+                  "symbol": {
+                    "type": "CIMPolygonSymbol",
+                    "symbolLayers": [
+                      {
+                        "type": "CIMSolidStroke",
+                        "enable": true,
+                        "capStyle": "Round",
+                        "joinStyle": "Round",
+                        "lineStyle3D": "Strip",
+                        "miterLimit": 10,
+                        "width": 0.14,
+                        "height3D": 1,
+                        "anchor3D": "Center",
+                        "color": {
+                          "type": "CIMRGBColor",
+                          "values": [
+                            140,
+                            140,
+                            140,
+                            100
+                          ]
+                        }
+                      },
+                      {
+                        "type": "CIMSolidFill",
+                        "enable": true,
+                        "color": {
+                          "type": "CIMHSVColor",
+                          "values": [
+                            103.55,
+                            24.1,
+                            99.95,
+                            100
+                          ]
+                        }
+                      }
+                    ],
+                    "angleAlignment": "Map"
+                  }
+                },
+                "values": [
+                  {
+                    "type": "CIMUniqueValue",
+                    "fieldValues": [
+                      "Loamy-skeletal, siliceous, semiactive, thermic Typic Hapludults"
+                    ]
+                  }
+                ],
+                "visible": true
+              },
+              {
+                "type": "CIMUniqueValueClass",
+                "label": "Sandy, siliceous, thermic Typic Udifluvents",
+                "patch": "Default",
+                "symbol": {
+                  "type": "CIMSymbolReference",
+                  "symbol": {
+                    "type": "CIMPolygonSymbol",
+                    "symbolLayers": [
+                      {
+                        "type": "CIMSolidStroke",
+                        "enable": true,
+                        "capStyle": "Round",
+                        "joinStyle": "Round",
+                        "lineStyle3D": "Strip",
+                        "miterLimit": 10,
+                        "width": 0.14,
+                        "height3D": 1,
+                        "anchor3D": "Center",
+                        "color": {
+                          "type": "CIMRGBColor",
+                          "values": [
+                            140,
+                            140,
+                            140,
+                            100
+                          ]
+                        }
+                      },
+                      {
+                        "type": "CIMSolidFill",
+                        "enable": true,
+                        "color": {
+                          "type": "CIMHSVColor",
+                          "values": [
+                            45.93,
+                            28.91,
+                            99.88,
+                            100
+                          ]
+                        }
+                      }
+                    ],
+                    "angleAlignment": "Map"
+                  }
+                },
+                "values": [
+                  {
+                    "type": "CIMUniqueValue",
+                    "fieldValues": [
+                      "Sandy, siliceous, thermic Typic Udifluvents"
+                    ]
+                  }
+                ],
+                "visible": true
+              },
+              {
+                "type": "CIMUniqueValueClass",
+                "label": "Siliceous, thermic Typic Psammaquents",
+                "patch": "Default",
+                "symbol": {
+                  "type": "CIMSymbolReference",
+                  "symbol": {
+                    "type": "CIMPolygonSymbol",
+                    "symbolLayers": [
+                      {
+                        "type": "CIMSolidStroke",
+                        "enable": true,
+                        "capStyle": "Round",
+                        "joinStyle": "Round",
+                        "lineStyle3D": "Strip",
+                        "miterLimit": 10,
+                        "width": 0.14,
+                        "height3D": 1,
+                        "anchor3D": "Center",
+                        "color": {
+                          "type": "CIMRGBColor",
+                          "values": [
+                            140,
+                            140,
+                            140,
+                            100
+                          ]
+                        }
+                      },
+                      {
+                        "type": "CIMSolidFill",
+                        "enable": true,
+                        "color": {
+                          "type": "CIMHSVColor",
+                          "values": [
+                            28.29,
+                            15.76,
+                            99.53,
+                            100
+                          ]
+                        }
+                      }
+                    ],
+                    "angleAlignment": "Map"
+                  }
+                },
+                "values": [
+                  {
+                    "type": "CIMUniqueValue",
+                    "fieldValues": [
+                      "Siliceous, thermic Typic Psammaquents"
+                    ]
+                  }
+                ],
+                "visible": true
+              },
+              {
+                "type": "CIMUniqueValueClass",
+                "label": "Thermic, coated Typic Quartzipsamments",
+                "patch": "Default",
+                "symbol": {
+                  "type": "CIMSymbolReference",
+                  "symbol": {
+                    "type": "CIMPolygonSymbol",
+                    "symbolLayers": [
+                      {
+                        "type": "CIMSolidStroke",
+                        "enable": true,
+                        "capStyle": "Round",
+                        "joinStyle": "Round",
+                        "lineStyle3D": "Strip",
+                        "miterLimit": 10,
+                        "width": 0.14,
+                        "height3D": 1,
+                        "anchor3D": "Center",
+                        "color": {
+                          "type": "CIMRGBColor",
+                          "values": [
+                            140,
+                            140,
+                            140,
+                            100
+                          ]
+                        }
+                      },
+                      {
+                        "type": "CIMSolidFill",
+                        "enable": true,
+                        "color": {
+                          "type": "CIMHSVColor",
+                          "values": [
+                            58.88,
+                            24.64,
+                            99.55,
+                            100
+                          ]
+                        }
+                      }
+                    ],
+                    "angleAlignment": "Map"
+                  }
+                },
+                "values": [
+                  {
+                    "type": "CIMUniqueValue",
+                    "fieldValues": [
+                      "Thermic, coated Typic Quartzipsamments"
+                    ]
+                  }
+                ],
+                "visible": true
+              },
+              {
+                "type": "CIMUniqueValueClass",
+                "label": "Udepts",
+                "patch": "Default",
+                "symbol": {
+                  "type": "CIMSymbolReference",
+                  "symbol": {
+                    "type": "CIMPolygonSymbol",
+                    "symbolLayers": [
+                      {
+                        "type": "CIMSolidStroke",
+                        "enable": true,
+                        "capStyle": "Round",
+                        "joinStyle": "Round",
+                        "lineStyle3D": "Strip",
+                        "miterLimit": 10,
+                        "width": 0.14,
+                        "height3D": 1,
+                        "anchor3D": "Center",
+                        "color": {
+                          "type": "CIMRGBColor",
+                          "values": [
+                            140,
+                            140,
+                            140,
+                            100
+                          ]
+                        }
+                      },
+                      {
+                        "type": "CIMSolidFill",
+                        "enable": true,
+                        "color": {
+                          "type": "CIMHSVColor",
+                          "values": [
+                            332.56,
+                            23.97,
+                            99.09,
+                            100
+                          ]
+                        }
+                      }
+                    ],
+                    "angleAlignment": "Map"
+                  }
+                },
+                "values": [
+                  {
+                    "type": "CIMUniqueValue",
+                    "fieldValues": [
+                      "Udepts"
+                    ]
+                  }
+                ],
+                "visible": true
+              },
+              {
+                "type": "CIMUniqueValueClass",
+                "label": "Very-fine, smectitic, thermic Aquic Dystruderts",
+                "patch": "Default",
+                "symbol": {
+                  "type": "CIMSymbolReference",
+                  "symbol": {
+                    "type": "CIMPolygonSymbol",
+                    "symbolLayers": [
+                      {
+                        "type": "CIMSolidStroke",
+                        "enable": true,
+                        "capStyle": "Round",
+                        "joinStyle": "Round",
+                        "lineStyle3D": "Strip",
+                        "miterLimit": 10,
+                        "width": 0.14,
+                        "height3D": 1,
+                        "anchor3D": "Center",
+                        "color": {
+                          "type": "CIMRGBColor",
+                          "values": [
+                            140,
+                            140,
+                            140,
+                            100
+                          ]
+                        }
+                      },
+                      {
+                        "type": "CIMSolidFill",
+                        "enable": true,
+                        "color": {
+                          "type": "CIMHSVColor",
+                          "values": [
+                            255.93,
+                            22.12,
+                            99.23,
+                            100
+                          ]
+                        }
+                      }
+                    ],
+                    "angleAlignment": "Map"
+                  }
+                },
+                "values": [
+                  {
+                    "type": "CIMUniqueValue",
+                    "fieldValues": [
+                      "Very-fine, smectitic, thermic Aquic Dystruderts"
+                    ]
+                  }
+                ],
+                "visible": true
+              }
+            ],
+            "heading": "%RATING_COLUMN%"
+          }
+        ],
+        "useDefaultSymbol": true,
+        "isDefaultSymbolVisible": true,
+        "polygonSymbolColorTarget": "Fill"
+      },
+      "scaleSymbols": true,
+      "snappable": true
+    }
+  ],
+  "rGBColorProfile": "sRGB IEC61966-2.1",
+  "cMYKColorProfile": "U.S. Web Coated (SWOP) v2",
+  "elevationSurfaceLayerDefinitions": [
+    {
+      "type": "CIMElevationSurfaceLayer",
+      "name": "Ground",
+      "uRI": "CIMPATH=Map/3299aae531314909bf38f3c8e1065edd.json",
+      "sourceModifiedTime": {
+        "type": "TimeInstant"
+      },
+      "useSourceMetadata": true,
+      "description": "Ground",
+      "expanded": true,
+      "layer3DProperties": {
+        "type": "CIM3DLayerProperties",
+        "castShadows": true,
+        "isLayerLit": true,
+        "layerFaceCulling": "None",
+        "preloadTextureCutoffHigh": 0.3,
+        "preloadTextureCutoffLow": 0.6,
+        "textureCutoffHigh": 0.3,
+        "textureCutoffLow": 0.6,
+        "useCompressedTextures": true,
+        "verticalExaggeration": 1,
+        "exaggerationMode": "ScaleZ",
+        "lighting": "OneSideDataNormal",
+        "optimizeMarkerTransparency": true
+      },
+      "layerType": "Operational",
+      "showLegends": false,
+      "visibility": true,
+      "displayCacheType": "Permanent",
+      "maxDisplayCacheAge": 5,
+      "showPopups": true,
+      "serviceLayerID": -1,
+      "refreshRate": -1,
+      "refreshRateUnit": "esriTimeUnitsSeconds",
+      "blendingMode": "Alpha",
+      "allowDrapingOnIntegratedMesh": true,
+      "elevationMode": "BaseGlobeSurface",
+      "verticalExaggeration": 1,
+      "color": {
+        "type": "CIMRGBColor",
+        "values": [
+          255,
+          255,
+          255,
+          100
+        ]
+      },
+      "surfaceTINShadingMode": "Smooth"
+    }
+  ]
+}

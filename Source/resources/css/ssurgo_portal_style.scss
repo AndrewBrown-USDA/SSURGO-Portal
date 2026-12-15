@@ -9,7 +9,9 @@
     3. HELP PANE
     4. TREE VIEW
     5. SDV
-    6. RESPONSIVE SCREENS
+    6. LANDING PAGE
+    7. MAP PAGE
+    8. RESPONSIVE SCREENS
 
 Items to address:
 
@@ -21,6 +23,91 @@ html>*,
 body>* {
     height: 100%;
     font-family: 'Source Sans Pro Web', 'Helvetica Neue','Helvetica','Roboto',Arial,sans-serif;
+}
+
+.subpage-display{
+    /*Examples of subpageDisplay are the database selection screen and the (TODO: SSURGO data folder selection screen.)*/
+    display: flex;
+    flex-direction: column;
+    .subpage-display--header, .subpage-display--footer{
+        display: flex;
+        flex-shrink: 0;
+        align-items: center;
+        justify-content: space-between;
+        padding: 1rem;
+    }
+    .subpage-display--header{
+        border-top-left-radius: calc(.3rem - 1px);
+        border-top-right-radius: calc(.3rem - 1px);
+        border-bottom: #dee2e6 1px solid;
+
+        .subpage-display--header--multilevel{
+            display: flex;
+            flex-shrink: 0;
+            align-items: center;
+            justify-content: space-between;
+            flex-direction: column;
+            padding: 0;
+            h1{
+                font-size: 1.85rem;
+            }
+            h2{
+                font-size: 1.25rem;
+                margin-bottom: 0;
+            }
+        }
+    }
+    .subpage-display--footer{
+        padding: 1rem;
+        border-bottom-left-radius: calc(.3rem - 1px);
+        border-bottom-right-radius: calc(.3rem - 1px);
+        border-top: #dee2e6 1px solid;
+        flex-direction: row-reverse;
+    }
+
+    .subpage-display--body{
+        /*Contains both the body and footer*/
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        justify-content: space-between;
+    }
+}
+
+
+
+.usdaLogoAndVersion{
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    margin-left: 3%;
+    @include at-media('desktop'){
+        flex-direction: row;
+        align-items: center;
+        width: 400px;
+    }
+    img{
+        width: 20%;
+        @include at-media('desktop'){
+            max-width: 20%;
+            width: 15%;
+        }
+    }
+    >div{
+        flex-direction: column;
+        @include at-media('desktop'){
+            margin-left: 5%;
+        }
+        p{
+            margin-bottom: 0;
+        }
+    }
+}
+
+.flexbox-column{
+    display: flex;
+    flex-direction: column;
 }
 
 select{
@@ -93,8 +180,8 @@ select{
     margin-right: 5px;
 }
 
-#viewDataBtn, 
-#deleteBtn, 
+#viewDataBtn,
+#deleteBtn,
 #importBtn {
     font-size: 1.25rem;
     margin-top: 1.5rem;
@@ -119,7 +206,8 @@ select{
     }
 }
 
-#importAdvancedOptionsBtn {
+.spAccordionBtn,
+.spAccordionBtn:hover {
     margin-top: 5px;
     font-size: 18px;
     padding: 10px 5px;
@@ -129,14 +217,32 @@ select{
     text-decoration: none;
 }
 
-#importAdvancedOptionsBtn.usa-accordion__button {
+.spAccordionBtn.usa-accordion__button {
     background-color: unset;
 }
 
-.usa-accordion__button:disabled, 
+#generateRasterOptionsBtn {
+    margin-left: 0.5rem;
+}
+
+#generateRasterBtn {
+    width: 100%;
+}
+
+#existingRasterModal {
+    .usa-modal__main {
+        max-width: -webkit-fill-available;
+    }
+
+    #existingRasterModalMessage {
+        overflow-wrap: break-word;
+    }
+}
+
+.usa-accordion__button:disabled,
 .usa-accordion__button:disabled:hover,
-.usa-accordion__button[aria-disabled=true], 
-.usa-accordion__button[aria-disabled=true]:focus, 
+.usa-accordion__button[aria-disabled=true],
+.usa-accordion__button[aria-disabled=true]:focus,
 .usa-accordion__button[aria-disabled=true]:hover {
     color: color($theme-color-disabled) !important;
     cursor: default;
@@ -146,6 +252,7 @@ select{
     color: #E90000;
     font-weight: bold;
     overflow-wrap: anywhere;
+    padding-top: 0.5rem;
 
     .usa-tooltip__body, .usa-tooltip__body--top {
         font-size: 0.75rem;
@@ -155,7 +262,7 @@ select{
 }
 
 .disabledRow{
-    color:#919191;
+    color:#757575;
     cursor: default !important;
     --bs-table-hover-color: #919191 !important;
     --bs-table-hover-bg: none !important;
@@ -171,12 +278,26 @@ select{
 }
 
 .filter-blue{
-    filter: invert(34%) sepia(100%) saturate(636%) hue-rotate(179deg) brightness(91%) contrast(90%);
+    filter: brightness(0) saturate(100%) invert(20%) sepia(86%) saturate(2348%) hue-rotate(188deg) brightness(93%) contrast(102%);
+}
+
+.filter-white{
+    filter: brightness(0) saturate(100%) invert(100%) sepia(100%) saturate(0%) hue-rotate(288deg) brightness(102%) contrast(102%);
+}
+
+.filter-green{
+    filter: brightness(0) saturate(100%) invert(57%) sepia(8%) saturate(3397%) hue-rotate(94deg) brightness(75%) contrast(77%);
 }
 
 .secondaryBtn{
     color: #296CBD;
 }
+
+.sr-only {
+    position: absolute;
+    top: -30em;
+}
+
 /*1. END GENERAL*/
 
 /********* 2. HOME PAGE *********/
@@ -257,11 +378,82 @@ div#homePageContainer {
     padding-top: 0px;
 }
 
+#selectFolderContainer {
+    display: flex;
+    flex-direction: column;
+    button{
+        width: 100%;
+    }
+    button:first-of-type{
+        margin-bottom: 5px;
+    }
+
+    #selectedFolderNameBrowseBtnDiv {
+        .usa-tooltip {
+            width: 100% !important;
+        }
+    }
+}
+
 .usa-input:disabled.leftPaneSelectedOptions {
     background: none;
     cursor: default;
     margin: 0;
 }
+
+.usa-input-prefix, .usa-input-suffix {
+    color: #1b1b1b;
+}
+
+.advancedOptions div>div>input {
+    margin: 0;
+}
+
+.usa-tabs {
+    width: auto;
+    > .usa-accordion > li {
+      display:inline;
+      width: auto;
+      background-color: transparent;
+      margin-right: 0.1rem;
+    }
+    .usa-accordion-button {
+      width: auto;
+      font-size: smaller;
+      display:inline-block;
+      clear:both;
+      background-image: none;
+      padding-right: 0.5rem;
+      border: 2px solid #C8C8C8;
+      border-bottom-color: transparent;
+      &[aria-expanded="true"] {
+        background-color: white;
+      }
+    }
+    .usa-accordion-button:focus{
+        padding-right: 0.5rem;
+    }
+    .usa-accordion-button:hover{
+        font-weight: 600;
+        padding-right: 0.2rem; /*reduce padding so only text in the button expands, not the button inself*/
+        border: 2px solid #666;
+    }
+    .usa-accordion-content {
+      box-sizing: border-box;
+      padding-left: 0.1em;
+      padding-right: 0.1em;
+      height: 55px;
+      clear:both;
+      width: 100%;
+      border: 2px solid #C8C8C8;
+      &[aria-hidden="false"] {
+        background-color: blue;
+        margin-top: -2px;
+      }
+    }
+  }
+
+
 
 #selectDatabaseContainer, #selectFolderContainer {
     .leftPaneInputsMenu {
@@ -276,40 +468,13 @@ div#homePageContainer {
     }
 }
 
-
-
 #getUserDatabase #getFolderList {
     border: 2px solid #B8B8B8;
     border-radius: 4px;
 }
 
-.leftPaneInputsMenu {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: nowrap;
-    justify-content: space-between;
-    align-items: center;
-    border: 2px solid #B8B8B8;
-    padding-left: 5px;
-    margin-bottom: 34px;
-}
-
-.leftPaneInputsMenu button {
-    margin-top: 0;
-}
-
-.leftPaneInputsMenu input {
-    border: none;
-    width: 100%;
-}
-
-.leftPaneInputsMenu input:focus-visible {
-    outline: none;
-}
-
- #SDVFoldersContainer {
-    height: 55vh;
-    width: 90%;
+#SDVFoldersContainer {
+    height: 48vh;
     overflow-y: auto;
     border: 1px solid gray;
 }
@@ -336,7 +501,6 @@ div#homePageContainer {
 
 .validationText {
     color: #b50909 !important;
-    padding-left: 0.5rem;
 }
 
 .invalidIcon {
@@ -354,17 +518,10 @@ div#homePageContainer {
     box-shadow: 0 0 0 0.25rem #f2938c !important;
 }
 
-#nrcsLogoContainer {
-    position: fixed;
-    width: 25%;
-    display: flex;
-    bottom: 0px;
-    height: 90px;
-}
-
-#nrcsLogo {
-    padding-right: 10px;
-    width: 80%;
+#a1 {
+    min-height: fit-content;
+    height: fit-content !important;
+    padding: 0.5rem !important;
 }
 
 /* End Left Pane Styling */
@@ -416,6 +573,13 @@ table {
         left: 15% !important;
     }
 
+    th > button{
+        background-color: #fff;
+        width: 100%;
+        display: flex;
+        border: none;
+    }
+
     td {
         .usa-tooltip__body--top:after, .usa-tooltip__body--bottom:after, .usa-tooltip__body:after {
             left: 8% !important;
@@ -426,7 +590,7 @@ table {
         vertical-align: middle !important;
 
         .usa-checkbox__label::before {
-            margin-top: -0.5rem;
+            margin-top: -0.9rem;
         }
     }
 }
@@ -484,6 +648,16 @@ table {
     pointer-events: none;
 }
 
+.downloadSpinner {
+    position: absolute;
+    z-index: 2;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(255,255,255,0.8);
+}
+
 .loadTableScreen {
     display: flex;
     flex-direction: column;
@@ -523,8 +697,22 @@ button#toggleErrorDiv.usa-accordion__button {
     margin-bottom: 0.25rem;
 }
 
-#errorDiv, 
-#duplicateDiv {
+button#toggleDbOutdatedSsaInfoDiv.usa-accordion__button {
+    padding: 0 3rem 0 0;
+    background-color: color("cyan-5");
+    margin-bottom: 0.25rem;
+}
+
+button#toggleDbNonExistingSsaInfoDiv.usa-accordion__button {
+    padding: 0 3rem 0 0 !important;
+    background-color: color("cyan-5");
+    margin-bottom: 0.25rem;
+}
+
+#errorDiv,
+#duplicateDiv,
+#outdatedInfoDiv,
+#nonExistingSsaInfoDiv {
     margin-left: 1rem;
     margin-bottom: 0.5rem;
 }
@@ -533,7 +721,7 @@ button#toggleErrorDiv.usa-accordion__button {
 
 #errorDiv {
     .usa-alert {
-        margin-top: 0.25rem; 
+        margin-top: 0.25rem;
         margin-bottom: 0.25rem;
     }
 }
@@ -582,7 +770,7 @@ h2.usa-alert__heading {
 
 /*Import error display*/
 /*Successful imports*/
-#toggleProgressErrorDiv, 
+#toggleProgressErrorDiv,
 #progressListButton {
     width: 100% !important;
     padding: 0 3rem 0 0;
@@ -637,10 +825,6 @@ div.modal-content {
     width: 20rem;
 }
 
-#textTemplatesWarning {
-    font-size: small;
-}
-
 /*Home Page Import Progress screen*/
 .progressScreen {
     margin: auto;
@@ -655,11 +839,21 @@ div.modal-content {
     margin-top: 10px;
 }
 
-.progressScreen button:last-of-type,
-.progressScreen button:nth-of-type(3) {
-    width: 20%;
-    /*border: 3px #296CBD solid;*/
-    font-size: 27px;
+.progressScreen>div:last-of-type {
+    div{
+        flex-direction: column;
+        justify-content: center;
+        width: 100%;
+        @include at-media('desktop'){
+            flex-direction: row;
+        }
+    }
+    button{
+        @include at-media('desktop'){
+            width: 20%;
+        }
+        font-size: 1.25rem;
+    }
 }
 
 .progressBarSuccessContainer {
@@ -754,176 +948,46 @@ div.modal-content {
 
 /*2. END HOME PAGE*/
 
-/*3. HELP PANE*/
-.helpPaneContainer {
-    display: none;
-    width: 375px;
-    max-width: 75%;
-    height: 100%;
-    max-height: 100%;
-    overflow: auto;
-    position: absolute;
-    padding: 13px;
-    right: 0px;
-    top: 0px;
-    border: 1px black solid;
-    background-color: white;
-    z-index: 99;
-}
-
-/*Jump Link container in the Help Menu*/
-.helpPaneContainer>div>div {
-    margin-bottom: 20px;
-    padding: 15px 20px;
-    width: fit-content;
-}
-
-.helpPageContainer button {
-    margin-left: -20px;
-}
-
-/*Target the Close and Expand buttons in the Help Pane header*/
-#helpPaneHeader img {
-    width: 20px;
-    height: 20px;
-}
-
-/*Force the first level of a unorganized list to be a solid black circle*/
-.helpPageContainer ul {
-    list-style-type: disc;
-}
-
-/*Force the second level of a unorganized list to be a black outline circle*/
-.helpPaneContainer ul>ul {
-    list-style-type: circle;
-}
-
-.containsSubHeaders {
-    margin-left: 10px;
-}
-
-/*Use this to target a container that has sub headers.*/
-.containsSubHeaders>div {
-    width: fit-content;
-    margin-left: 13px;
-}
-
-.containsSubHeaders img {
-    transform: rotate(90deg);
-}
-
-/*Target a header that does not have any sub headers*/
-.onlyHeader {
-    margin-left: 17px;
-}
-
-/*Specific to the close button for the help pane on the Home Page*/
-.helpPaneContainer>.btn {
-    position: absolute;
-    right: 0px;
-    top: 0px;
-}
-
-/*Header for the help menu*/
-#helpPaneHeader {
-    display: flex;
-    justify-content: space-between;
-    text-align: center;
-    flex-direction: row-reverse;
-}
-
-/*Custom styling for the Contact Us button*/
-.contactUs {
-    text-align: center !important;
-    margin-left: 0.5rem;
-    margin-top: 0.5rem;
-    margin-bottom: 0.5rem;
-}
-
-#toggleHomeHelpPane {
-    margin-left: 0.5rem;
-    margin-top: 0.5rem;
-}
-
-#homeHelpAndContactBtnContainer {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    float: left;
-}
-
-/* This sections applies a black box shadow to all tabbable items in SSURGO to make it 508 compliant. */
-button:focus, button[type="button"]:focus, input[type="button"]:focus, input[type="submit"]:focus, *[role="button"]:focus{
-    -webkit-box-shadow: 0 0 2px 3px black !important;
-    -moz-box-shadow: 0 0 2px 3px black !important;
-    box-shadow: 0 0 2px 3px black !important;
-}
-
-/*Stylize the anchor tags in the help menus*/
-.helpPaneContainer a {
-    color: #296CBD;
-    display: inline-block;
-    margin-bottom: 7px;
-}
-
-.helpPageContainer button {
-    padding: 0;
-}
-
 .usa-radio__label {
     margin-left: 5%;
 }
 
-/*Stylize the headers in the help menu*/
-.helpPageContainer {
-    section h1,h2,h3,h4,h5 {
-        color: #296CBD;
+.labels {
+        /*Example: File Path, Folders, Files*/
+        text-align: left;
+        margin-top: 34px;
+        font-size: 18px;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        height: fit-content;
+
+    > h2{
+        color: #212529 !important;
+        font-size: 20px;
+        font-weight: 600;
+        line-height: 1rem;
+        margin-top: 0;
+        margin-bottom: 0;
+        margin-right: 1%;
+    }
+
+    > button > img {
+        width: 25px;
+    }
+    label{
+        display: flex;
+        align-items: center;
+        justify-content: center;
     }
 }
 
-h2.labels {
-    color: #212529 !important;
-    font-size: 20px;
-    font-weight: 600;
-    line-height: 1rem;
-}
-
-.helpPaneContainer h1 {
-    font-size: 2em;
-}
-
-.helpPaneContainer h2 {
-    font-size: 2em;
-}
-
-.helpPaneContainer h3 {
-    font-size: 1.55em;
-}
-
-.helpPaneContainer h4 {
-    font-size: 1.4em;
-}
-
-.helpPaneContainer h5 {
-    font-size: 1.1em;
-}
-
-/*Stylize the image in the Select SSURGO Location help text*/
-#SSURGOLocationExample {
-    display: block;
-    margin-left: -70px;
-    border: 2px solid black;
-    pointer-events: none;
-}
-
-/*3. END HELP PANE*/
-
-/*4. TREE VIEW*/
+/*3. TREE VIEW*/
 /*Clickable Path*/
 .folderName:not(:last-child) {
     color: #296CBD;
     text-decoration: underline;
-} 
+}
 
 .folderName span:hover,
 .folderName span:focus {
@@ -947,6 +1011,10 @@ h2.labels {
 
         .usa-breadcrumb__link {
             cursor: pointer;
+        }
+
+        .usa-breadcrumb__link:visited{
+            color: #005ea2;
         }
     }
 }
@@ -1060,8 +1128,6 @@ div.createNewDatabaseModalContainer {
 
 .footerFolderNavigation{
     justify-content: space-between;
-    margin-bottom: 1.5rem;
-
     .usa-label {
         margin-top: 0 !important;
     }
@@ -1075,7 +1141,7 @@ div.createNewDatabaseModalContainer {
     margin-right: 5%;
 }
 
-.footerFolderNavigation>span>select{    
+.footerFolderNavigation>span>select{
     height: 50px;
 }
 
@@ -1192,12 +1258,6 @@ div.createNewDatabaseModalContainer {
     background: transparent;
 }
 
-.labels {
-    /*Example: File Path, Folders, Files*/
-    text-align: left;
-    margin-top: 34px;
-    font-size: 18px;
-}
 
 .buttonFolderName {
     overflow: hidden;
@@ -1212,19 +1272,20 @@ div.createNewDatabaseModalContainer {
     max-width: 100% !important;
 }
 
-#databaseFolderTree,
-#ssaFolderTree {
+.folderTreeTableContainer{
     /*Specific to fileless tree views*/
     /*max-width: 875px;*/
     width: 80% !important;
     max-width: 80%;
     display: flex;
     flex-direction: column;
-    margin: auto;
+    margin-left: auto;
+    margin-right: auto;
+    min-height: fit-content;
+    justify-content: flex-start !important;
 }
 
-#databaseFolderTree button,
-#ssaFolderTree button {
+.forlderTreeBtn{
     margin-left: 0.5rem;
 }
 
@@ -1234,7 +1295,7 @@ div.createNewDatabaseModalContainer {
     justify-content: space-between;
     align-items: center;
     margin-top: 8px;
-    margin-bottom: 3rem;
+    width: 100%;
 }
 
 #textTemplatesOptions {
@@ -1245,7 +1306,7 @@ div.createNewDatabaseModalContainer {
 
 button#textTemplatesOptionsBtn {
     padding: 0;
-} 
+}
 
 button#textTemplatesOptionsBtn.usa-accordion__button,
 button#textTemplatesOptionsBtn.usa-accordion__button:hover {
@@ -1337,7 +1398,6 @@ button#textTemplatesOptionsBtn.usa-accordion__button:hover {
     border: none;
     background: none;
     font-size: 1.05vw;
-    width: 100%;
 }
 
 #sdvRatingOptions .usa-radio {
@@ -1406,7 +1466,7 @@ button#textTemplatesOptionsBtn.usa-accordion__button:hover {
 /*Target nested accordion containing the aggregation method descriptions*/
 #sdvRatingDescriptions > div > div > div:first-of-type > .usa-accordion__button{
     margin-top: 4%;
-} 
+}
 
 #sdvTableContainer {
     display: flex;
@@ -1447,8 +1507,8 @@ button#textTemplatesOptionsBtn.usa-accordion__button:hover {
     margin-bottom: 0.5rem !important;
 }
 
-#sdvRatingOptions > div > select, 
-#sdvRationOptions > div > input { 
+#sdvRatingOptions > div > select,
+#sdvRationOptions > div > input {
     margin: 0;
     width: 100%;
 }
@@ -1457,7 +1517,7 @@ button#textTemplatesOptionsBtn.usa-accordion__button:hover {
     padding: 10%;
 }
 
-#innerDepthFieldset {   
+#innerDepthFieldset {
     padding-left: 2%;
     padding-bottom: 2%;
     margin-left: 5%;
@@ -1468,7 +1528,7 @@ button#textTemplatesOptionsBtn.usa-accordion__button:hover {
 }
 
 #innerDepthFieldset > .usa-radio__label {
-    margin-top: 2%;    
+    margin-top: 2%;
 }
 
 #innerDepthFieldset > .usa-radio:first-of-type{
@@ -1492,8 +1552,119 @@ button#textTemplatesOptionsBtn.usa-accordion__button:hover {
     list-style-type: none;
 }
 
-/*END SDV*/
-/*6. RESPONSIVE SCREENS*/
+/*5. END SDV*/
+/*6. LANDING PAGE*/
+#landingPageBody,
+#promptUsersToImport{
+    align-items: center;
+    @include u-margin-top(5);
+    @include at-media('desktop'){
+        display: flex;
+        justify-content: center;
+    }
+    .usa-card{
+        @include grid-col(8);
+        @include u-margin-x("auto");
+        @include at-media('desktop'){
+            @include grid-col(6);
+            @include u-margin-x("auto");
+        }
+
+        .usa-card__container{
+            align-items: center;
+        }
+
+        h1{
+            font-size: 1.5rem;
+        }
+    }
+}
+/*6. END LANDING PAGE*/
+/*7. MAP PAGE*/
+
+.custom-label {
+    position: relative;
+    display: inline-block;
+    background: transparent;
+    background-color: transparent; /* Set your desired background color */
+    color: red; /* Text color */
+    padding: 5px 10px; /* Adjust padding as needed */
+    border-radius: 6px; /* Rounded corners */
+    font-size: 14px; /* Set your desired font size */
+    font-weight: bold; /* Optional: Make the text bold */
+}
+
+.custom-label:hover {
+    color: lightblue; /* Change color on hover if desired */
+}
+
+.downloadMapIssue{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    > img{
+        width: 25%;
+        height: 25%
+    }
+    > p:first-of-type{
+        font-weight: 600;
+        font-size: x-large;
+    }
+    > p:nth-of-type(2){
+        font-weight: 600;
+        font-size: large;
+    }
+}
+
+#downloadPageSubPageBody {
+    flex-direction: column !important;
+    max-width: 100%;
+    justify-content: space-evenly;
+
+    @include at-media('desktop'){
+        flex-direction: row !important;
+        max-width: 100%;
+        justify-content: space-evenly;
+    }
+
+    #downloadOptions{
+        margin-left: 2%;
+        margin-right: 2%;
+        @include at-media('desktop'){
+            max-width: 20%;
+        }
+        #downloadSSAContainer{
+            overflow-y: auto;
+            border: 1px solid gray;
+            height: 80vh;
+            @include at-media('desktop'){
+                height: 48vh;
+            }
+        }
+    }
+    #mapIt{
+        max-width: 100%;
+        max-height: 100%;
+        width: 90dvw;
+        height: 100vh;
+        margin-left: auto;
+        margin-right: auto;
+        @include at-media('desktop'){
+            width: 75dvw;
+            height: 80dvh;
+        }
+    }
+
+}
+
+#downloadOverwriteFlgContainer{
+    display: flex;
+    align-items: center;
+    margin: 2% 0 2% 0;
+}
+/*7. END MAP PAGE*/
+
+/*8. RESPONSIVE SCREENS*/
 /*Screens 1440px or larger*/
 @media screen and (min-width: 1440px) {
     #homePageContainer .col-3 {
@@ -1505,4 +1676,20 @@ button#textTemplatesOptionsBtn.usa-accordion__button:hover {
     }
 }
 
-/*6. END RESPONSIVE SCREENS*/
+/*8. END RESPONSIVE SCREENS*/
+
+/* Import options: restore the checkbox layout so each box sits beside its own label. */
+#importAdvancedOptions .usa-checkbox__label,
+#importOptionsContainer .usa-checkbox__label {
+    display: inline-block;
+    position: relative;
+    padding-left: 2rem;
+    margin-top: 0.25rem;
+    text-align: left;
+    line-height: 1.3;
+}
+
+#importOptionsContainer .usa-checkbox {
+    display: block;
+    align-items: flex-start;
+}

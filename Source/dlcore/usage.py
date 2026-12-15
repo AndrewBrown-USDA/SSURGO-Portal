@@ -7,7 +7,7 @@ class Usage:
     generalUsageRequest = {"request":"getusage"}
 
     # The command-line syntax, as a plain string.
-    syntax = '''
+    syntax = r'''
 If executed at a command prompt, the DP/DL behavior may be selected by 
 choosing one  of the following forms, where "<script>" is the name of 
 the Python script that you are currently running:
@@ -30,7 +30,7 @@ the Python script that you are currently running:
         - Allow the UI to open up in a user defined browser instance. 
           Mainly used for UI automated testing.
         - example "command": "C:\Program Files/Google/Chrome/Application/chrome.exe 
-          http://localhost:8083/startUp --remote-debugging-port=9222 --user-data-dir=C:\chromeData"
+          http://127.0.0.1:8083/startUp --remote-debugging-port=9222 --user-data-dir=C:\chromeData"
 
 Note that the JSON requests and responses may include "comment" 
 items. These are for documentation purposes and are ignored by this script. 

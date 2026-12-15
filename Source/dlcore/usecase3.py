@@ -24,7 +24,7 @@ class UseCase3:
             return response
 
         sql = \
-            'SELECT c.areasymbol, c.areaname, c.saverest, ' \
+            'SELECT c.areasymbol, c.areaname, c.saverest, c.saversion,' \
                 + 'CASE WHEN p.areasymbol ISNULL THEN 1 ELSE 0 END [istabularonly] ' \
                 + 'FROM sacatalog [c] LEFT JOIN sapolygon [p] on c.areasymbol = p.areasymbol '
         if wheretext:
@@ -41,7 +41,7 @@ class UseCase3:
 
             records = {}
             for row in rows:
-                records[row[0]] = {"areaname": row[1], "saverest": row[2], "istabularonly": row[3] == 1}
+                records[row[0]] = {"areaname": row[1], "saverest": row[2], "saversion": row[3], "istabularonly": row[4] == 1}
 
             # Check to see if STATSGO, SSURGO or both exist in the database using areasymbols
             cur.execute(db_areasymbols_sql)

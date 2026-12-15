@@ -13,7 +13,8 @@ from dlcore.usecase2 import UseCase2
 from dlcore.usecase3 import UseCase3
 from dlcore.usecase4 import UseCase4
 from dlcore.usecase5 import UseCase5
-import dlcore.SDVEngine as SDVEngine
+from dlcore.SSURGODownloader import BulkDownloader
+import dlcore.ratingExport as ratingExport
 from runmode import RunMode
 from template_logger import tlogger
 
@@ -151,10 +152,36 @@ class Dispatch:
 				response = UseCase5.generateRasters(request)
 			elif "logjavascripterror" == requestKey:
 				return {"status": True, "message": "JavaScript Error was logged"}
-			
+
+			# Bulk Downloader requests
+			elif "bulkssadownload" == requestKey:
+				downloader = BulkDownloader(request)
+				response = downloader.bulkDownload()
+			elif "deleteunfinisheddownloads" == requestKey:
+				downloader = BulkDownloader(request)
+				response = downloader.deleteUnfinishedDownloads()
+
 			#SDVEngine requests
 			elif "generateaggregation" == requestKey:
-				response =  SDVEngine.runAggregation(request)
+				import dlcore.SDVEngine as SDVEngine  # loaded only when a rating runs (pandas is slow to import)
+				response = SDVEngine.runAggregation(request)
+			elif "startaggregation" == requestKey:
+				import dlcore.SDVEngine as SDVEngine
+				response = SDVEngine.startAggregationJob(request)
+			elif "aggregationprogress" == requestKey:
+				import dlcore.SDVEngine as SDVEngine
+				response = SDVEngine.aggregationJobProgress(request)
+			elif "cancelaggregation" == requestKey:
+				import dlcore.SDVEngine as SDVEngine
+				response = SDVEngine.cancelAggregationJob(request)
+			elif "exportratingresults" == requestKey:
+				response = ratingExport.exportRatingTable(request)
+			elif "startexport" == requestKey:
+				response = ratingExport.startExportJob(request)
+			elif "exportprogress" == requestKey:
+				response = ratingExport.exportJobProgress(request)
+			elif "cancelexport" == requestKey:
+				response = ratingExport.cancelExportJob(request)
 			
 			else:
 				response = Dispatch.unknownRequest(request)

@@ -1,6 +1,6 @@
 # utilities\initializer.py
 
-from os import path, remove
+from os import path, remove, environ
 import platform
 import shutil
 import sys
@@ -20,8 +20,8 @@ def askToProceed():
     # Let user know they've a choice.
     # Returns False if quitting, True if proceeding.
     print('''
-The Python library needs to be initialized (this is normally a one-time 
-operation). You must be connected to the Internet for this operation to 
+The Python library needs to be initialized (this is normally a one-time
+operation). You must be connected to the Internet for this operation to
 succeed.''')
     print()
     response = input('Enter "p" to proceed, anything else to quit: ')
@@ -42,36 +42,18 @@ def notifyCompletion(status: bool, message: str, showVerboseMessage: bool):
         if showVerboseMessage:
             print(message)
 
-    print()
-    response = input('Press the "Enter" key to finish the initialization: ')
     tlogger.info(f'Initialization completed with status={status}')
-
-    return
+    return status
 
 def getPythonVersion():
-    ''' Determine current Python version (major.minor).
+    ''' Determine current Python version (major.minor.patch).
     Used for identifying required GDAL library wheel.
     Returns tuple (versionString, errorMessage)'''
-    pythonVersion = list(platform.python_version_tuple())
-    pythonVersion.pop(-1)
-    pythonVersion = ".".join(pythonVersion)
+    pythonVersion = platform.python_version()
     if pythonVersion in config.get("supportedPythonVersions"):
         return(pythonVersion, False)
     else:
         return (pythonVersion, f'Invalid Python version found: {sys.version}')
-
-#def checkInternetConnection() -> tuple[bool, str]:
-#    from requests import get, ConnectionError
-#    '''Check to see if we can access the internet. Returns status and message.
-#    Dan King 2/23/24: This cannot be used inside of the initialization process, as the Request library is not included in python
-#    Leaving this in for future reference when implementing the Bulk Downloader.'''
-#    try:
-#        get("https://www.google.com", timeout=5)
-#        return True, "The machine is able to connect to internet"
-#    except ConnectionError:
-#        message = "The machine is not connected to the internet. SSURGO Portal is unable to initialize."
-#        tlogger.debug(message)
-#        return False, message
 
 def installGdalWindows(showVerboseMessage: bool, versionString: str):
 
@@ -99,7 +81,7 @@ def installGdalWindows(showVerboseMessage: bool, versionString: str):
             tlogger.critical('Failed to extract GDAL Wheel: ' + str(e))
             tlogger.critical(traceback.format_exc())
             return (False, 'Failed to open GDAL Wheel: ' + str(e))
-        cmd = ["pip", "install", fileLocation]
+        cmd = [sys.executable, "-m", "pip", "install", fileLocation]
     else:
         # Case: Not in a PYZ, find the file in its expected location
         scriptLocation = sys.argv[0].split('\\')
@@ -110,7 +92,7 @@ def installGdalWindows(showVerboseMessage: bool, versionString: str):
             errormessage = f'Whl file ({whl}) does not exist'
             tlogger.critical(errormessage,stack_info=True)
             return (False, errormessage)
-        cmd = ["pip", "install", whl]
+        cmd = [sys.executable, "-m", "pip", "install", whl]
 
     # Perform the installation
     try:
@@ -130,7 +112,7 @@ def installGdalWindows(showVerboseMessage: bool, versionString: str):
 
     # try listing installation
     try:
-        cmd = "pip freeze"
+        cmd = f'"{sys.executable}" -m pip freeze'
         runsubPipFreezeMsg = f'Performing runsub with cmd={cmd}'
         tlogger.info(runsubStartMsg)
         if showVerboseMessage: print(runsubPipFreezeMsg)
@@ -171,11 +153,11 @@ def installGdalUbuntu(showVerboseMessage: bool):
                 return(False, message)
         try:
             runsubStartMsg = f'Performing runsub with cmd={cmd}'
-            tlogger.info(runsubStartMsg) 
+            tlogger.info(runsubStartMsg)
             if showVerboseMessage: print(runsubStartMsg)
             (status, childMessage) = RunChild.runSub(cmd, showVerboseMessage)
             if status:
-                errormessage = "{} successfully ran".format(cmd) 
+                errormessage = "{} successfully ran".format(cmd)
                 tlogger.info(errormessage)
                 return (True, errormessage)
             else:
@@ -186,13 +168,13 @@ def installGdalUbuntu(showVerboseMessage: bool):
             tlogger.critical('Runchild failure: ' + str(e))
             tlogger.critical(traceback.format_exc())
             return (False, str(e))
-        
+
     def getOgrinfo() -> tuple[bool, str, str]:
         '''To properly install gdal for Ubuntu, we must be able to grab the version that is available in the repository'''
         cmd = "ogrinfo --version"
         try:
             runsubStartMsg = f'Performing runsub with cmd={cmd}'
-            tlogger.info(runsubStartMsg) 
+            tlogger.info(runsubStartMsg)
             if showVerboseMessage: print(runsubStartMsg)
             (status, gdalVersion) = RunChild.runSub(cmd, showVerboseMessage)
             if status:
@@ -232,24 +214,35 @@ def installGdalUbuntu(showVerboseMessage: bool):
         if not status: return(status, message)
     return(status, "Successfully intialized Ubuntu GDAL")
 
+def installedVersion(libraryName):
+    '''Version of an installed distribution, or None if it is not installed.'''
+    from importlib.metadata import version, PackageNotFoundError
+    try:
+        return version(libraryName)
+    except PackageNotFoundError:
+        return None
+
 def installLibrariesViaInternet(showVerboseMessage):
     installLibrariesViaInternet = config.get("installLibrariesViaInternet")
     if installLibrariesViaInternet:
         librariesToInstall = []
+        pinnedVersions = config.get("pinnedLibraryVersions")
         tlogger.info('installLibrariesViaInternet(): checking for unavailable libraries')
         for libraryName in installLibrariesViaInternet:
+            pinnedVersion = pinnedVersions.get(libraryName)
             try:
-                if libraryName == 'numpy':
-                    libraryName += '==1.26.4'
                 print(libraryName)
                 importStatement = f'import {libraryName}'
                 exec(importStatement)
+                # Installed, but a different version than the pinned one must be replaced.
+                if pinnedVersion and installedVersion(libraryName) != pinnedVersion:
+                    raise ImportError(f'{libraryName} is not version {pinnedVersion}')
             except Exception as ex:
-                librariesToInstall.append(libraryName)
+                librariesToInstall.append(f'{libraryName}=={pinnedVersion}' if pinnedVersion else libraryName)
 
         if librariesToInstall:
-            cmd = ["pip", "install"] + librariesToInstall
-            cmd = " ".join(cmd)
+            # Use the interpreter running SSURGO Portal so the libraries land in the same Python.
+            cmd = f'"{sys.executable}" -m pip install ' + " ".join(librariesToInstall)
             internetInstallStartMsg = f'Installing library(ies) via Internet using cmd={cmd}'
             tlogger.info(internetInstallStartMsg)
             print(internetInstallStartMsg)
@@ -265,7 +258,7 @@ def installLibrariesViaInternet(showVerboseMessage):
                 return (False, errormessage)
 
             # try listing installation
-            cmd = "pip freeze"
+            cmd = f'"{sys.executable}" -m pip freeze'
             if showVerboseMessage:
                 print("Checking freeze list")
             (status, childMessage) = RunChild.runSub(cmd, showVerboseMessage)
@@ -290,9 +283,19 @@ def logSystemInfo() -> tuple[str, str, str]:
     tlogger.info("Python Version running: {}".format(versionString))
     tlogger.info("Python executing location: {}".format(sys.executable))
     tlogger.info("Py Python Versions found: {}".format(RunChild.runSub("py -0p", False)))
+    path_env = environ.get("PATH")
+    if "Python" in path_env:
+        path_env = path_env.split(";" if config.osType == "Windows" else ":")
+        python_path_env = []
+        for item in path_env:
+            if "Python" in item:
+                python_path_env.append(item)
+        tlogger.info(f"Python environment path: {python_path_env}")
+    else:
+        tlogger.warning("A path with 'Python' was not found in the environment variables")
     if(config.osType == "Windows"):
         #Log information about the windows operating machine
-        tlogger.info("Operating System in use: {} {}. Processor type: {}.".format(config.osType, platform.release(), platform.machine()))
+        tlogger.info("Operating System in use: {} {}. Processor type: {}.".format(config.osType, platform.version(), platform.machine()))
     elif(config.osType == "Linux"):
         #Try and get Linux distribution
         try:
@@ -336,18 +339,18 @@ def performInitialization(showVerboseMessage: bool):
         from osgeo import ogr, osr, gdal
         status = True
     except:
-    # GDAL not installed. 
+    # GDAL not installed.
         if(config.osType == "Windows"):
         # Initialize GDAL library from the stored wheel for Windows.
             (status, message) = installGdalWindows(showVerboseMessage, versionString)
-        
+
         elif(config.osType == "Linux"):
         #Initialize GDAL Library for Ubuntu
             if(distro == "ubuntu"):
                 (status, message) = installGdalUbuntu(showVerboseMessage)
             else:
                 status = True
-                message = """Your Linux Distribution: {}, is not supported to automatically install GDAL. In order for SSURGO Portal to run properly, you must 
+                message = """Your Linux Distribution: {}, is not supported to automatically install GDAL. In order for SSURGO Portal to run properly, you must
                 install this library independently. All other libraries will be installed. Press Enter to continue.""".format(distro)
                 tlogger.warning(message)
                 input(message)
@@ -361,4 +364,4 @@ def performInitialization(showVerboseMessage: bool):
         except NameError:
             message = message2
 
-    notifyCompletion(status, message, showVerboseMessage)
+    return notifyCompletion(status, message, showVerboseMessage)

@@ -1,0 +1,493 @@
+{
+  "type": "CIMLayerDocument",
+  "version": "3.6.0",
+  "build": 59527,
+  "layers": [
+    "CIMPATH=Map/%MURASTER_CIM_NAME%.json"
+  ],
+  "layerDefinitions": [
+    {
+      "type": "CIMRasterLayer",
+      "name": "%MURASTER_NAME%",
+      "uRI": "CIMPATH=Map/%MURASTER_CIM_NAME%.json",
+      "sourceModifiedTime": {
+        "type": "TimeInstant"
+      },
+      "useSourceMetadata": true,
+      "description": "%MURASTER_NAME%",
+      "layerElevation": {
+        "type": "CIMLayerElevationSurface",
+        "elevationSurfaceLayerURI": "CIMPATH=Map/c846402075644a539f351d4f0463e4df.json"
+      },
+      "expanded": true,
+      "layerType": "Operational",
+      "showLegends": true,
+      "visibility": false,
+      "displayCacheType": "Permanent",
+      "maxDisplayCacheAge": 5,
+      "showPopups": true,
+      "serviceLayerID": -1,
+      "refreshRate": -1,
+      "refreshRateUnit": "esriTimeUnitsSeconds",
+      "blendingMode": "Alpha",
+      "allowDrapingOnIntegratedMesh": true,
+      "dataConnection": {
+        "type": "CIMStandardDataConnection",
+        "workspaceConnectionString": "DATABASE=..\\..\\.",
+        "workspaceFactory": "Raster",
+        "dataset": "%MURASTER_NAME%",
+        "datasetType": "esriDTAny"
+      },
+      "colorizer": {
+        "type": "CIMRasterClassifyColorizer",
+        "resamplingType": "NearestNeighbor",
+        "noDataColor": {
+          "type": "CIMRGBColor",
+          "values": [
+            255,
+            255,
+            255,
+            0
+          ]
+        },
+        "normalizationType": "Nothing",
+        "classBreaks": [
+          {
+            "type": "CIMRasterClassBreak",
+            "upperBound": 35,
+            "label": "0 - 35",
+            "color": {
+              "type": "CIMRGBColor",
+              "values": [
+                255,
+                0,
+                0,
+                100
+              ]
+            }
+          },
+          {
+            "type": "CIMRasterClassBreak",
+            "upperBound": 75,
+            "label": "35 - 75",
+            "color": {
+              "type": "CIMRGBColor",
+              "values": [
+                255,
+                146,
+                0,
+                100
+              ]
+            }
+          },
+          {
+            "type": "CIMRasterClassBreak",
+            "upperBound": 125,
+            "label": "75 - 125",
+            "color": {
+              "type": "CIMRGBColor",
+              "values": [
+                255,
+                228,
+                0,
+                100
+              ]
+            }
+          },
+          {
+            "type": "CIMRasterClassBreak",
+            "upperBound": 135,
+            "label": "125 - 135",
+            "color": {
+              "type": "CIMRGBColor",
+              "values": [
+                225,
+                252,
+                113,
+                100
+              ]
+            }
+          },
+          {
+            "type": "CIMRasterClassBreak",
+            "upperBound": 145,
+            "label": "135 - 145",
+            "color": {
+              "type": "CIMRGBColor",
+              "values": [
+                156,
+                248,
+                201,
+                100
+              ]
+            }
+          },
+          {
+            "type": "CIMRasterClassBreak",
+            "upperBound": 165,
+            "label": "145 - 165",
+            "color": {
+              "type": "CIMRGBColor",
+              "values": [
+                66,
+                212,
+                255,
+                100
+              ]
+            }
+          },
+          {
+            "type": "CIMRasterClassBreak",
+            "upperBound": 180,
+            "label": "165 - 180",
+            "color": {
+              "type": "CIMRGBColor",
+              "values": [
+                85,
+                105,
+                255,
+                100
+              ]
+            }
+          },
+          {
+            "type": "CIMRasterClassBreak",
+            "upperBound": 365,
+            "label": "180 - 365",
+            "color": {
+              "type": "CIMRGBColor",
+              "values": [
+                0,
+                0,
+                255,
+                100
+              ]
+            }
+          }
+        ],
+        "classificationMethod": "Manual",
+        "colorRamp": {
+          "type": "CIMLinearContinuousColorRamp",
+          "colorSpace": {
+            "type": "CIMICCColorSpace",
+            "url": "Default RGB"
+          },
+          "fromColor": {
+            "type": "CIMHSVColor",
+            "values": [
+              60,
+              100,
+              96,
+              100
+            ]
+          },
+          "toColor": {
+            "type": "CIMHSVColor",
+            "values": [
+              0,
+              100,
+              96,
+              100
+            ]
+          }
+        },
+        "field": "main.%RATING_TABLE_ALIAS%.%RATING_COLUMN%",
+        "showInAscendingOrder": true,
+        "numberFormat": {
+          "type": "CIMNumericFormat",
+          "alignmentOption": "esriAlignLeft",
+          "alignmentWidth": 12,
+          "roundingOption": "esriRoundNumberOfDecimals",
+          "roundingValue": 3,
+          "useSeparator": true
+        },
+        "alwaysUpdateClassLabels": true
+      },
+      "attributeTable": {
+        "type": "CIMRasterTable",
+        "displayField": "%MURASTER_NAME%.vat.VALUE",
+        "editable": true,
+        "fieldDescriptions": [
+          {
+            "type": "CIMFieldDescription",
+            "alias": "OID",
+            "fieldName": "%MURASTER_NAME%.vat.OID",
+            "numberFormat": {
+              "type": "CIMNumericFormat",
+              "alignmentOption": "esriAlignRight",
+              "alignmentWidth": 0,
+              "roundingOption": "esriRoundNumberOfDecimals",
+              "roundingValue": 0
+            },
+            "readOnly": true,
+            "visible": true,
+            "searchMode": "Exact"
+          },
+          {
+            "type": "CIMFieldDescription",
+            "alias": "VALUE",
+            "fieldName": "%MURASTER_NAME%.vat.VALUE",
+            "numberFormat": {
+              "type": "CIMNumericFormat",
+              "alignmentOption": "esriAlignRight",
+              "alignmentWidth": 0,
+              "roundingOption": "esriRoundNumberOfDecimals",
+              "roundingValue": 0
+            },
+            "readOnly": true,
+            "visible": true,
+            "searchMode": "Exact"
+          },
+          {
+            "type": "CIMFieldDescription",
+            "alias": "COUNT",
+            "fieldName": "%MURASTER_NAME%.vat.COUNT",
+            "numberFormat": {
+              "type": "CIMNumericFormat",
+              "alignmentOption": "esriAlignRight",
+              "alignmentWidth": 0,
+              "roundingOption": "esriRoundNumberOfDecimals",
+              "roundingValue": 0
+            },
+            "readOnly": true,
+            "visible": true,
+            "searchMode": "Exact"
+          },
+          {
+            "type": "CIMFieldDescription",
+            "alias": "MUKEY",
+            "fieldName": "%MURASTER_NAME%.vat.MUKEY",
+            "numberFormat": {
+              "type": "CIMNumericFormat",
+              "alignmentOption": "esriAlignRight",
+              "alignmentWidth": 0,
+              "roundingOption": "esriRoundNumberOfDecimals",
+              "roundingValue": 0
+            },
+            "visible": true,
+            "searchMode": "Exact"
+          },
+          {
+            "type": "CIMFieldDescription",
+            "alias": "areasymbol",
+            "fieldName": "main.%RATING_TABLE_ALIAS%.areasymbol",
+            "visible": true,
+            "searchMode": "Exact"
+          },
+          {
+            "type": "CIMFieldDescription",
+            "alias": "areaname",
+            "fieldName": "main.%RATING_TABLE_ALIAS%.areaname",
+            "visible": true,
+            "searchMode": "Exact"
+          },
+          {
+            "type": "CIMFieldDescription",
+            "alias": "mukey",
+            "fieldName": "main.%RATING_TABLE_ALIAS%.mukey",
+            "numberFormat": {
+              "type": "CIMNumericFormat",
+              "alignmentOption": "esriAlignRight",
+              "alignmentWidth": 0,
+              "roundingOption": "esriRoundNumberOfDecimals",
+              "roundingValue": 0
+            },
+            "readOnly": true,
+            "visible": true,
+            "searchMode": "Exact"
+          },
+          {
+            "type": "CIMFieldDescription",
+            "alias": "musym",
+            "fieldName": "main.%RATING_TABLE_ALIAS%.musym",
+            "visible": true,
+            "searchMode": "Exact"
+          },
+          {
+            "type": "CIMFieldDescription",
+            "alias": "muname",
+            "fieldName": "main.%RATING_TABLE_ALIAS%.muname",
+            "visible": true,
+            "searchMode": "Exact"
+          },
+          {
+            "type": "CIMFieldDescription",
+            "alias": "%RATING_COLUMN%",
+            "fieldName": "main.%RATING_TABLE_ALIAS%.%RATING_COLUMN%",
+            "numberFormat": {
+              "type": "CIMNumericFormat",
+              "alignmentOption": "esriAlignRight",
+              "alignmentWidth": 0,
+              "roundingOption": "esriRoundNumberOfDecimals",
+              "roundingValue": 6
+            },
+            "visible": true,
+            "searchMode": "Exact"
+          },
+          {
+            "type": "CIMFieldDescription",
+            "alias": "%PCTMU_COLUMN%",
+            "fieldName": "main.%RATING_TABLE_ALIAS%.%PCTMU_COLUMN%",
+            "numberFormat": {
+              "type": "CIMNumericFormat",
+              "alignmentOption": "esriAlignRight",
+              "alignmentWidth": 0,
+              "roundingOption": "esriRoundNumberOfDecimals",
+              "roundingValue": 0
+            },
+            "visible": true,
+            "searchMode": "Exact"
+          }
+        ],
+        "joins": {
+          "type": "CIMRelQueryTableDataConnection",
+          "sourceTable": {
+            "type": "CIMStandardDataConnection",
+            "workspaceConnectionString": "DATABASE=..\\..\\.",
+            "workspaceFactory": "Shapefile",
+            "dataset": "%MURASTER_NAME%.vat",
+            "datasetType": "esriDTTable"
+          },
+          "destinationTable": {
+            "type": "CIMSqlQueryDataConnection",
+            "workspaceConnectionString": "AUTHENTICATION_MODE=OSA;DATABASE=..\\..\\%DATABASE_NAME%",
+            "workspaceFactory": "Sql",
+            "dataset": "main.%RATING_TABLE_ALIAS%",
+            "datasetType": "esriDTTable",
+            "sqlQuery": "select areasymbol,areaname,mukey,musym,muname,%RATING_COLUMN%,%PCTMU_COLUMN% from main.%RATING_TABLE%",
+            "oIDFields": "mukey",
+            "geometryType": "esriGeometryNull",
+            "queryFields": [
+              {
+                "name": "areasymbol",
+                "type": "esriFieldTypeString",
+                "isNullable": true,
+                "length": 2147483647,
+                "precision": 0,
+                "scale": 0,
+                "dbmsType": 13
+              },
+              {
+                "name": "areaname",
+                "type": "esriFieldTypeString",
+                "isNullable": true,
+                "length": 2147483647,
+                "precision": 0,
+                "scale": 0,
+                "dbmsType": 13
+              },
+              {
+                "name": "mukey",
+                "type": "esriFieldTypeInteger",
+                "isNullable": false,
+                "length": 4,
+                "precision": 0,
+                "scale": 0,
+                "required": true,
+                "editable": false,
+                "dbmsType": 11
+              },
+              {
+                "name": "musym",
+                "type": "esriFieldTypeString",
+                "isNullable": true,
+                "length": 2147483647,
+                "precision": 0,
+                "scale": 0,
+                "dbmsType": 13
+              },
+              {
+                "name": "muname",
+                "type": "esriFieldTypeString",
+                "isNullable": true,
+                "length": 2147483647,
+                "precision": 0,
+                "scale": 0,
+                "dbmsType": 13
+              },
+              {
+                "name": "%RATING_COLUMN%",
+                "type": "esriFieldTypeDouble",
+                "isNullable": true,
+                "length": 8,
+                "precision": 0,
+                "scale": 0,
+                "dbmsType": 4
+              },
+              {
+                "name": "%PCTMU_COLUMN%",
+                "type": "esriFieldTypeInteger",
+                "isNullable": true,
+                "length": 4,
+                "precision": 0,
+                "scale": 0,
+                "dbmsType": 11
+              }
+            ],
+            "isTableBased": true,
+            "mappedOIDFieldLength": "OID32Bit"
+          },
+          "primaryKey": "mukey",
+          "foreignKey": "MUKEY",
+          "name": "GPAddJoin",
+          "cardinality": "esriRelCardinalityOneToMany",
+          "joinType": "esriLeftOuterJoin",
+          "joinForward": false
+        }
+      }
+    }
+  ],
+  "rGBColorProfile": "sRGB IEC61966-2.1",
+  "cMYKColorProfile": "U.S. Web Coated (SWOP) v2",
+  "elevationSurfaceLayerDefinitions": [
+    {
+      "type": "CIMElevationSurfaceLayer",
+      "name": "Ground",
+      "uRI": "CIMPATH=Map/c846402075644a539f351d4f0463e4df.json",
+      "sourceModifiedTime": {
+        "type": "TimeInstant"
+      },
+      "useSourceMetadata": true,
+      "description": "Ground",
+      "expanded": true,
+      "layer3DProperties": {
+        "type": "CIM3DLayerProperties",
+        "castShadows": true,
+        "isLayerLit": true,
+        "layerFaceCulling": "None",
+        "preloadTextureCutoffHigh": 0.3,
+        "preloadTextureCutoffLow": 0.6,
+        "textureCutoffHigh": 0.3,
+        "textureCutoffLow": 0.6,
+        "useCompressedTextures": true,
+        "verticalExaggeration": 1,
+        "exaggerationMode": "ScaleZ",
+        "lighting": "OneSideDataNormal",
+        "optimizeMarkerTransparency": true
+      },
+      "layerType": "Operational",
+      "showLegends": false,
+      "visibility": true,
+      "displayCacheType": "Permanent",
+      "maxDisplayCacheAge": 5,
+      "showPopups": true,
+      "serviceLayerID": -1,
+      "refreshRate": -1,
+      "refreshRateUnit": "esriTimeUnitsSeconds",
+      "blendingMode": "Alpha",
+      "allowDrapingOnIntegratedMesh": true,
+      "elevationMode": "BaseGlobeSurface",
+      "verticalExaggeration": 1,
+      "color": {
+        "type": "CIMRGBColor",
+        "values": [
+          255,
+          255,
+          255,
+          100
+        ]
+      },
+      "surfaceTINShadingMode": "Smooth"
+    }
+  ]
+}

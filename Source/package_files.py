@@ -56,7 +56,7 @@ for root,d_names,f_names in os.walk('.'):
 	for f in f_names:
 		fname.append(os.path.join(root, f))
 for f in fname:
-    if (not '__pycache__' in f) and (not '.vscode' in f):
+    if (not '__pycache__' in f) and (not '.vscode' in f) and (not 'sapoly.geojson' in f):
         print("f = %s" %f)
         zip_file.write(f)
 zip_file.close()

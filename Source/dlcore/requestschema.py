@@ -458,6 +458,7 @@ schemaDictionary[requestName]["request"] = {
             "description": "Path to the folder containing zero or more SSURGO packages (must be unzipped).",
             "type": "string"
         },
+        "skippretest": {"description": "When true, the folders are listed without running the pretests.", "type": "boolean"},
         "istabularonly" : {
             "description": "If true then do not check spatial data.",
             "type": "boolean"
@@ -712,6 +713,11 @@ schemaDictionary[requestName]["request"] = {
             "description": "Should a file containing statistics about each raster be created.", 
             "type": "boolean",
             "default":True
+        },
+        "deleteexistingrasters":{
+            "description": "Are we removing all existing raster files in user's file system",
+            "type": "boolean",
+            "default":False
         }
     }),
     "required":["request", "database", "root"]
@@ -1249,11 +1255,16 @@ schemaDictionary[requestName]["request"] = {
         },
         "filetype":{
             "description": "The type of file we wish to create",
-            "type" : "string"
+            "type" : "string",
+            "enum": ["csv", "txt", "json", "xlsx", "shp", "tif"]
         },
         "savelocation":{
-            "description": "The location where we wish to save the exported rating"
+            "description": "Folder where the export is saved. An empty string uses an Exports folder beside the database."
             ,"type": "string"
+        },
+        "cellsize":{
+            "description": "Raster cell size in the units of the map unit raster. Blank or 0 uses the input raster's cell size. Only used for tif."
+            ,"type": ["number", "null"]
         }
     }),
     "required":["request", "database", "tablename", "filetype", "savelocation"]
@@ -1271,6 +1282,75 @@ schemaDictionary[requestName]["response"] = {
         }
     }),
     "required":["status"]
+}
+# Background export jobs: start an export, poll its progress, and cancel it.
+requestName = "startexport"
+schemaDictionary[requestName] = {}
+schemaDictionary[requestName]["request"] = {
+    "$schema":"https://json-schema.org/draft-04/schema#",
+    "title":f"request: {requestName}",
+    "description":f"Schema for a {requestName} request. Starts one background export job for the selected file types and returns a job id.",
+    "type":"object",
+    "properties": (commonRequestProperties | {
+        "database":{
+            "description": "Path to the SQLite template.",
+            "type": "string"
+        },
+        "tablename":{
+            "description": "The name of the rating table to export",
+            "type": "string"
+        },
+        "filetypes":{
+            "description": "The file types to create in this job, for example ['csv', 'tif']",
+            "type": "array",
+            "items": {"type": "string", "enum": ["csv", "txt", "json", "xlsx", "shp", "tif"]},
+            "minItems": 1
+        },
+        "savelocation":{
+            "description": "Folder where the export is saved. An empty string uses an Exports folder beside the database.",
+            "type": "string"
+        },
+        "cellsize":{
+            "description": "Raster cell size. Blank or 0 uses the input raster's cell size. Only used for tif.",
+            "type": ["number", "null"]
+        },
+        "ratingname":{
+            "description": "Full rating name, used for the file name, for example 'Brush Management (314) - Dominant Condition'",
+            "type": ["string", "null"]
+        }
+    }),
+    "required":["request", "database", "tablename", "filetypes", "savelocation"]
+}
+requestName = "exportprogress"
+schemaDictionary[requestName] = {}
+schemaDictionary[requestName]["request"] = {
+    "$schema":"https://json-schema.org/draft-04/schema#",
+    "title":f"request: {requestName}",
+    "description":f"Schema for a {requestName} request. Returns the status and progress of an export job.",
+    "type":"object",
+    "properties": (commonRequestProperties | {
+        "jobid":{
+            "description": "The job id returned by startexport",
+            "type": "string"
+        }
+    }),
+    "required":["request", "jobid"]
+}
+
+requestName = "cancelexport"
+schemaDictionary[requestName] = {}
+schemaDictionary[requestName]["request"] = {
+    "$schema":"https://json-schema.org/draft-04/schema#",
+    "title":f"request: {requestName}",
+    "description":f"Schema for a {requestName} request. Stops a running export job.",
+    "type":"object",
+    "properties": (commonRequestProperties | {
+        "jobid":{
+            "description": "The job id returned by startexport",
+            "type": "string"
+        }
+    }),
+    "required":["request", "jobid"]
 }
 #TO DO: Need to define response for 'generateaggregation' request
 # schemaDictionary[requestName]["response"] = {
@@ -1292,6 +1372,118 @@ schemaDictionary[requestName]["response"] = {
 #     }),
 #     "required":["status"]
 # }
+
+# Use case 6 - Bulk downloader
+requestName = "bulkssadownload"
+schemaDictionary[requestName] = {}
+schemaDictionary[requestName]["request"] = {
+    "$schema":"https://json-schema.org/draft-04/schema#",
+    "title":f"request: {requestName}",
+    "comment": "Download SSA data to a user specified output directory",
+    "description":f"Schema for a {requestName} request",
+    "type":"object",
+    "properties": (commonRequestProperties | {
+        "downloaddir": {
+            "description": "Path to the output directory.",
+            "type": "string"
+        },
+        "soilsurveyareas": {
+            "description": "List of Soil Survey Areas.",
+            "type": "array",
+            "items": {
+                "type":"string"
+            }
+        },
+        "overwriteflg": {
+            "description":"Should existing data be overwritten",
+            "type":"boolean",
+            "default":True
+        }
+    }),
+    "required":["request", "downloaddir", "soilsurveyareas"],
+    "additionalProperties": False
+}
+schemaDictionary[requestName]["response"] = {
+    "$schema":"https://json-schema.org/draft-04/schema#",
+    "title":f"request: {requestName}",
+    "description":f"Schema for a {requestName} response",
+    "comment" :f"",
+    "type":"object",
+    "properties": (commonResponseProperties | {
+        "allimported" : {
+            "description" : "True if there were no SSA download failures",
+            "type": "boolean"
+        }
+    }),
+    "required":["status","allimported"],
+    "additionalProperties": False
+}
+
+requestName = "deleteunfinisheddownloads"
+schemaDictionary[requestName] = {}
+schemaDictionary[requestName]["request"] = {
+    "$schema":"https://json-schema.org/draft-04/schema#",
+    "title":f"request: {requestName}",
+    "comment": "Delete any unfinished or canceled downloads",
+    "description":f"Schema for a {requestName} request",
+    "type":"object",
+    "properties": (commonRequestProperties | {
+        "downloaddir": {
+            "description": "Path to the output directory.",
+            "type": "string"
+        },
+        "soilsurveyareas": {
+            "description": "List of Soil Survey Areas to delete. This will delete any folder and file matching an areasymbol in the array.",
+            "type": "array",
+            "items": {
+                "type":"string"
+            }
+        },
+        "creationcutoff":{
+            "description": "The time cutoff for deleting files. Anything older than the cutoff will be avoided. If not present, any matches will be deleted. Accepts 15 min increments",
+            "type": "number",
+            "multipleOf": 0.25
+        }
+    }),
+    "required":["request", "downloaddir", "soilsurveyareas"],
+    "additionalProperties": False
+}
+schemaDictionary[requestName]["response"] = {
+    "$schema":"https://json-schema.org/draft-04/schema#",
+    "title":f"request: {requestName}",
+    "description":f"Schema for a {requestName} response",
+    "comment" :f"",
+    "type":"object",
+    "properties": (commonResponseProperties | {
+        "alldeleted" : {
+            "description": "Did all of the data selected for deletion actually delete?"
+            ,"type": "boolean"
+        },
+        "deletedareas" : {
+            "description" : "List of deleted areas",
+            "type": "array",
+            "items": {
+                "type":"string"
+            }
+        },
+        "faileddeletes": {
+            "description" : "List of failed deleted areas",
+            "type": "array",
+            "items": {
+                "type":"string"
+            }
+        },
+        "bypasseddeletes": {
+            "description" : "List of areas bypassed for deletion. Typically this is because the folder is older than the cutoff time.",
+            "type": "array",
+            "items": {
+                "type":"string"
+            }
+        }
+    }),
+    "required":["status", "alldeleted", "deletedareas", "faileddeletes", "bypasseddeletes"],
+    "additionalProperties": False
+}
 
 def parseRequest(json_data):
     """REF: https://json-schema.org/ """
@@ -1415,4 +1607,24 @@ def parseResponse(requestObject, responseObject):
         errormessage = f'Unexpected exception type {format(classType)}. {errormessage}: {format(err)}' 
         tlogger.critical(errormessage)
         tlogger.critical(traceback.format_exc())
-        return (False, errormessage)  
+        return (False, errormessage)
+
+# Background rating jobs: start a rating, poll it, and cancel it.
+schemaDictionary["startaggregation"] = {}
+schemaDictionary["startaggregation"]["request"] = dict(schemaDictionary["generateaggregation"]["request"], **{"title": "request: startaggregation", "description": "Schema for a startaggregation request. Starts a rating in the background and returns a job id."})
+
+for _requestName in ["aggregationprogress", "cancelaggregation"]:
+    schemaDictionary[_requestName] = {}
+    schemaDictionary[_requestName]["request"] = {
+        "$schema":"https://json-schema.org/draft-04/schema#",
+        "title":f"request: {_requestName}",
+        "description":f"Schema for a {_requestName} request.",
+        "type":"object",
+        "properties": (commonRequestProperties | {
+            "jobid":{
+                "description": "The job id returned by startaggregation",
+                "type": "string"
+            }
+        }),
+        "required":["request", "jobid"]
+    }

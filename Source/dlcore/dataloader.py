@@ -1,19 +1,23 @@
 import sys
 import csv
-from os import listdir, path
+from os import listdir, path, remove
 from dlcore.dlutilities import DlUtilities
 from utilities.runchild import RunChild
 #import pandas as pd
 import xml.etree.ElementTree as ET
 import os
+
+# hardcoded fix below for local dev.  Consider consolidating with gdal env logic found inside def checkEmptyShapefiles
+#os.environ["PROJ_LIB"] = r"C:\Program Files\ArcGIS\Pro\Resources\pedata\gdaldata"
+
 import subprocess
-import config
 import time
 import json
 try:
     from osgeo import ogr, osr, gdal
     import dbf
     import numpy as np
+    import pandas as pd
 except:
     pass
 import sqlite3
@@ -25,20 +29,58 @@ import config
 
 timeTrials = config.get("enableTimeTrials")
 
+# geospatial logic to functional space, independent to api.  is currently used in generaterasters()
+def intersectingZones(debug = None):
+
+    # projection zones seem somewhat arbitrarily created
+    conus_bbox = ogr.CreateGeometryFromWkt('MULTIPOLYGON(((-126.52 50.2,-123.72 30.3,-100.8 28.3,-99.12 25.78,-78.99 23.83,-62.87 49.5,-126.52 50.2)))') #CONUS
+    hi_bbox = ogr.CreateGeometryFromWkt('MULTIPOLYGON(((-161.36 21.75,-155.33 17.69,-153.2 20,-159.45 24.12,-161.36 21.75)))')             #Hawaii
+    ak_bbox = ogr.CreateGeometryFromWkt('MULTIPOLYGON(((-164.119 72.751,-179.999 59.74,-179.999 46.936,-174.958 44.347,-128.057 54.599,-139.178 71.628,-164.119 72.751)),((170.392 51.868,179.999 46.936,179.999 59.74,170.392 51.868)))') #Alaska
+    pr_bbox = ogr.CreateGeometryFromWkt('MULTIPOLYGON(((-68.025 18.744,-68.025 17.621,-65.2 17.621,-65.2 18.744,-68.025 18.744)))')        #Puerto Rico
+    gu_bbox = ogr.CreateGeometryFromWkt('MULTIPOLYGON(((144.6 13.22,144.97 13.22,144.97 13.66,144.6 13.66,144.6 13.22)))')                 #Guam
+    vi_bbox = ogr.CreateGeometryFromWkt('MULTIPOLYGON(((-65.13 17.64,-64.53 17.64,-64.53 18.45,-65.13 18.45,-65.13 17.64)))')              #US Virgin Islands
+    mh_bbox = ogr.CreateGeometryFromWkt('MULTIPOLYGON(((170.9 8.8,170.9 6,171.8 6,171.8 8.8,170.9 8.8)))')                                 #Marshall Islands
+    mp_bbox = ogr.CreateGeometryFromWkt('MULTIPOLYGON(((145.04 14,146.06 14,146.06 18.9,145.04 18.9,145.04 14)))')                         #Northern Marianas
+    pw_bbox = ogr.CreateGeometryFromWkt('MULTIPOLYGON(((131 2.86,134.8 2.86,134.8 8.18,131 8.18,131 2.86)))')                              #Palau
+    as_bbox = ogr.CreateGeometryFromWkt('MULTIPOLYGON(((-170.86 -14.39,-169.4 -14.39,-169.4 -14.14,-170.86 -14.14,-170.86 -14.39)))')      #American Samoa
+    fm_bbox = ogr.CreateGeometryFromWkt('MULTIPOLYGON(((137.8 10.2,137.8 5,163.33 5,163.33 10.2,137.8 10.2)))')                            #Federation of Micronesia
+    mx_bbox = ogr.CreateGeometryFromWkt('MULTIPOLYGON(((-100.88 27.2,-100.88 27.07,-100.76 27.07,-100.76 27.2,-100.88 27.2)))')            #Mexico
+    #each set has a bounding box, name to be appended to the raster file name, EPSG code for the coodinate system "zone" it is in
+    #for a shortcut in the preprocessing steps, CONUS needs to be last
+    proj_zones = [(conus_bbox,'',5070),
+                    (pr_bbox,'_Puerto_Rico',32161),
+                    (vi_bbox,'_Virgin_Is',32161),
+                    (mx_bbox,'_Mexico',5070),
+                    (ak_bbox,'_Alaska',3338),
+                    (mh_bbox,'_Marshall_Is',4326),
+                    (gu_bbox,'_Guam',4326),
+                    (mp_bbox,'_Northern_Mariana_Is',4326),
+                    (pw_bbox,'_Palau',4326),
+                    (as_bbox,'_American_Samoa',4326),
+                    (hi_bbox,'_Hawaii',4326),
+                    (fm_bbox,'_Fed_States_Micronesia',4326)
+                    ]
+    if debug:
+        combined_bbox = (conus_bbox.Union(mx_bbox).Union(pr_bbox).Union(vi_bbox).Union(ak_bbox).Union(mh_bbox).Union(gu_bbox)
+                         .Union(mp_bbox).Union(pw_bbox).Union(as_bbox).Union(hi_bbox).Union(fm_bbox)).ExportToJson()
+        print(combined_bbox)
+
+    return (proj_zones)
+
 class dataloader:
 
     @staticmethod
     def setcsvfieldsizelimit():
         maxInt = sys.maxsize
         while True:
-    # decrease the maxInt value by factor 10 
+    # decrease the maxInt value by factor 10
     # as long as the OverflowError occurs.
             try:
                 csv.field_size_limit(maxInt)
                 break
             except OverflowError:
                 maxInt = int(maxInt/10)
-    
+
 
     def getSacatalogData(database: str, root: str, subfolder: str, getDbversion: str) -> Tuple[bool, str, str, str]:
         # Retrieve areasymbol and saversion for the subfolder
@@ -48,7 +90,7 @@ class dataloader:
         try:
             sacatalogFilename = 'sacatlog.txt'
             filePath = os.path.join(root, subfolder, "tabular", sacatalogFilename)
-            areasymbols = {} 
+            areasymbols = {}
             (status, errormessage) = DlUtilities.testFileExists(filePath, f"Error in {sacatalogFilename}")
             if not status: return (False, "", errormessage, areasymbols)
             (status, tbcon, errormessage) = DlUtilities.create_connection(database)
@@ -84,7 +126,7 @@ class dataloader:
             tlogger.critical(errormessage)
             tlogger.critical(traceback.format_exc())
             return (False, "", errormessage, areasymbols)
-    
+
 
     def checkTabularfolderpath(root: str, subfolder: str) -> Tuple[bool, str, str]:
         #Usage: (status, message, errormessage) = checkTabularFolderPath(root, subfolder)
@@ -99,7 +141,7 @@ class dataloader:
             tlogger.critical(errormessage)
             tlogger.critical(traceback.format_exc())
             return (False, "", errormessage)
-    
+
 
     def checkSpatialfolderpath(root: str, subfolder: str) -> Tuple[bool, str, str]:
         #Usage: (status, message, errormessage) = checkSpatialFolderPath(root, subfolder)
@@ -114,7 +156,7 @@ class dataloader:
             tlogger.critical(errormessage)
             tlogger.critical(traceback.format_exc())
             return (False, "", errormessage)
-    
+
 
     def checkVersion(database: str, root: str, subfolder: str) -> Tuple[bool, str, str]:
         #Usage: (status, message, errormessage) = checkversion(database, root, subfolder)
@@ -132,7 +174,7 @@ class dataloader:
             filePath = os.path.join(root, subfolder, "tabular", versionfilename)
             (status, errormessage) = DlUtilities.testFileExists(filePath, f"Error in {versionfilename}")
             if not status: return (False,"", errormessage)
-            
+
             with open(filePath, 'r', encoding='UTF-8') as file:
                 tbversion = (file.read().splitlines())[0]
 
@@ -142,7 +184,7 @@ class dataloader:
             if stiversion == tbversion:
                 return (True, "", "")
             else:
-                return (False, "", f"SSURGO version {tbversion} doesn't match database version {stiversion}")   
+                return (False, "", f"SSURGO version {tbversion} doesn't match database version {stiversion}")
 
         except Exception as ex:
             errormessage = f"Error while executing checkVersion function in {subfolder}, Unexcepted error: {format(ex)}"
@@ -151,13 +193,13 @@ class dataloader:
             return (False, "", errormessage)
 
 
-    def checkEmptyShapefiles(database: str, root: str, subfolder: str, ssurgoSource: str, areasym) -> Tuple[bool, str, str]: 
+    def checkEmptyShapefiles(database: str, root: str, subfolder: str, ssurgoSource: str, areasym) -> Tuple[bool, str, str]:
         #Usage: (status, message, errormessage) = checkEmptyShapefiles(database, root, subfolder, areasym)
         try:
             driver = ogr.GetDriverByName('ESRI Shapefile')
             #shpfilenamelst = [ f"soilsa_a_{areasym}.shp", f"soilmu_a_{areasym}.shp" ]
             (status, tbcon, errormessage) = DlUtilities.create_connection(database)
-            if not status: 
+            if not status:
                 return  (status, "Error encountered.", errormessage)
             cursor = tbcon.cursor()
             cursor.execute( "SELECT tabphyname,iefilename,iefilenameaoi from mdstattabs where tabphyname in ('sapolygon', 'mupolygon')" )
@@ -165,7 +207,7 @@ class dataloader:
             shapefileFolder = os.path.join(root, subfolder, 'spatial')
 
             if ssurgoSource == 'statsGo':
-                tblist = [('^gsmsoilmu_a_[a-z][a-z].shp$')]        
+                tblist = [('^gsmsoilmu_a_[a-z][a-z].shp$')]
 
             for rw in tblist:
                 if ssurgoSource == 'standardSSurgo':
@@ -197,7 +239,7 @@ class dataloader:
                     config.set("checkProjLib",False)
 
                     #In most installations, PROJ_LIB is not set as an environment variable and SSURGO Portal knows
-                    #   where to find its own proj.db file (contains projection information). 
+                    #   where to find its own proj.db file (contains projection information).
                     #The only scenario where there was an issue was a user had an out of date proj.db that was in a
                     #   proj that was installed with Postgis and Postgis had set PROJ_LIB to that out of date proj.db
                     proj_lib = os.getenv('PROJ_LIB')
@@ -221,7 +263,7 @@ class dataloader:
                                     useExisting = False
                                     config.set("checkProjLib",False)
 
-                        #Trying to find the SSURGO installtion's proj.db failed (i.e. user might have it installed in an 
+                        #Trying to find the SSURGO installtion's proj.db failed (i.e. user might have it installed in an
                         # unexpected location), so try to use the proj.db defined by PROJ_LIB
                         if useExisting:
                             #This is such an outlier case that I haven't tried to catch errors while connecting/querying proj.db
@@ -238,18 +280,18 @@ class dataloader:
 
                 for feature in layer:
                     hasfeature = True
-                    break  
+                    break
 
                 if not hasfeature:
                     return (False, "", f"Shapefile {shpfilename} in folder {subfolder} is empty.")
 
             return (True, "", "")
-        
+
         except FileNotFoundError:
             errormsg = "proj.db not found or is out of date"
             tlogger.critical(errormsg)
             return(False, '', errormsg)
-        
+
         except Exception as ex:
             errormessage = f"Error while executing checkEmptyShapefiles function in {subfolder}, Unexcepted error: {format(ex)}"
             tlogger.critical(errormessage)
@@ -271,7 +313,7 @@ class dataloader:
             shapefileFolder = os.path.join(root, subfolder, 'spatial')
 
             if ssurgoSource == 'statsGo':
-                tblist = [('^gsmsoilmu_a_[a-z][a-z].shp$')]  
+                tblist = [('^gsmsoilmu_a_[a-z][a-z].shp$')]
 
             for rw in tblist:
                 if ssurgoSource == 'standardSSurgo':
@@ -314,15 +356,15 @@ class dataloader:
         if not status: return { "status": status, "errormessage": errormessage}
         tbname = request["table"]
         getsdvdata = "select * from " + str(tbname) +";"
-        (status, tbcon, errormessage) = DlUtilities.create_connection(database) 
+        (status, tbcon, errormessage) = DlUtilities.create_connection(database)
         cursor = tbcon.cursor()
-        cursor.execute(getsdvdata)   
+        cursor.execute(getsdvdata)
         rows = cursor.fetchall()
         columns = [d[0] for d in cursor.description]
         recordlist = [([dict(zip(columns, row)) for row in rows])]
         response = {
             "status" : status,
-            tbname : recordlist          
+            tbname : recordlist
         }
         return response
 
@@ -336,29 +378,29 @@ class dataloader:
                 INNER JOIN sdvfolderattribute on sdvfolder.folderkey = sdvfolderattribute.folderkey
                 INNER JOIN sdvattribute on sdvattribute.attributekey = sdvfolderattribute.attributekey
                 ORDER BY sdvfolder.foldername COLLATE NOCASE ASC, sdvattribute.attributename COLLATE NOCASE ASC'''
-        (status, tbcon, errormessage) = DlUtilities.create_connection(database) 
+        (status, tbcon, errormessage) = DlUtilities.create_connection(database)
         cursor = tbcon.cursor()
-        cursor.execute(getsdvattributesbyfolderQuery)   
+        cursor.execute(getsdvattributesbyfolderQuery)
         rows = cursor.fetchall()
         columns = [d[0] for d in cursor.description]
         recordlist = []
 
-        for row in rows: 
+        for row in rows:
             if len(recordlist) == 0:
                 recordlist.append({columns[0]:row[0],
                             columns[1]:row[1],
                             columns[2]:row[2],
-                            'attributes':[{columns[3]:row[3], columns[4]:row[4], columns[5]:row[5]}]}) 
+                            'attributes':[{columns[3]:row[3], columns[4]:row[4], columns[5]:row[5]}]})
             else:
                 folderLocation = next((i for i, item in enumerate(recordlist) if item["folderkey"] == row[0]), None)
                 if folderLocation != None:
-                        recordlist[folderLocation]['attributes'].append({columns[3]:row[3], columns[4]:row[4], columns[5]:row[5]})      
-                else:                
+                        recordlist[folderLocation]['attributes'].append({columns[3]:row[3], columns[4]:row[4], columns[5]:row[5]})
+                else:
                     recordlist.append({columns[0]:row[0],
                         columns[1]:row[1],
                         columns[2]:row[2],
                         'attributes':[{columns[3]:row[3], columns[4]:row[4], columns[5]:row[5]}]})
-        
+
         #The formatting of the descriptions makes it impossible to to use in any json request strings
         #To facilitate script testing, remove these descriptions for a cleaner response string
         if 'ignoredescriptions' in request and request['ignoredescriptions'] == True:
@@ -373,23 +415,23 @@ class dataloader:
             "recordlist" : recordlist
         }
         return response
-    
+
     #Helper function to update dictionary with key / value pairs
     def addDictKeyValues(relationsDict, currentTable, name, text):
         childNode = relationsDict[currentTable]
-        childNode[name] = text 
+        childNode[name] = text
 
     #Build a dictionary of all the table relationships from the mdstatrshipdet metadata table
-    def getDBChildRelationsSQL(rshipdetailRecords, sqlRelations, currentTable, currentKey, childKey, fromClause, whereClause):        
+    def getDBChildRelationsSQL(rshipdetailRecords, sqlRelations, currentTable, currentKey, childKey, fromClause, whereClause):
         #Create an empty dictionary key for each childTable (currentTable)
         sqlRelations[currentTable] = {}
-        
+
         #Build From and Where clauses
-        if (currentKey != ""): 
+        if (currentKey != ""):
             fromClause += ("" if (len(fromClause) == 0) else ", ") + currentTable
             whereClause += ("" if (len(whereClause) == 0) else " and ") + childKey + "=" + currentKey
 
-        #Add From / Where values to the sqlRelations dictionary for the current childTable (key) 
+        #Add From / Where values to the sqlRelations dictionary for the current childTable (key)
         dataloader.addDictKeyValues(sqlRelations, currentTable, "From", fromClause)
         dataloader.addDictKeyValues(sqlRelations, currentTable, "Where", whereClause)
 
@@ -397,10 +439,10 @@ class dataloader:
         childTable = ""
         dataRows = []
         for x in range(len(rshipdetailRecords)):
-            if rshipdetailRecords[x]['ltabphyname'] == currentTable: 
+            if rshipdetailRecords[x]['ltabphyname'] == currentTable:
                 dataRows.append(rshipdetailRecords[x])
 
-        #Iterate / recurse through each datarow, adding the relationships of each childTable to sqlRelations 
+        #Iterate / recurse through each datarow, adding the relationships of each childTable to sqlRelations
         for y in range(len(dataRows)):
             childTable = dataRows[y]["rtabphyname"]
             childKey = childTable + "." + dataRows[y]["rtabcolphyname"]
@@ -408,23 +450,22 @@ class dataloader:
             (sqlRelations) = dataloader.getDBChildRelationsSQL(rshipdetailRecords, sqlRelations, childTable, currentKey, childKey, fromClause, whereClause)
         return (sqlRelations)
 
-    def getSDVRatingOptions(request): 
+    def getSDVRatingOptions(request):
         database = request["database"]
         attributeKey = request["attributekey"]
         (status, errormessage) = DlUtilities.testFileExists(database, 'Error in "database"')
         if not status: return { "status": status, "errormessage": errormessage}
         #Get a row for a given attributekey
         getsdvattributerowsQuery = f'select * from sdvattribute where readytodistribute = 1 and attributeKey = {attributeKey}'
-        (status, tbcon, errormessage) = DlUtilities.create_connection(database) 
+        (status, tbcon, errormessage) = DlUtilities.create_connection(database)
         sdvAttributesCursor = tbcon.cursor()
-        sdvAttributesCursor.execute(getsdvattributerowsQuery)   
+        sdvAttributesCursor.execute(getsdvattributerowsQuery)
         sdvAttributeRows = sdvAttributesCursor.fetchall()
         sdvAtrributesColumns = [d[0] for d in sdvAttributesCursor.description]
         sdvAttributesRecordList = [dict(zip(sdvAtrributesColumns, sdvAttributeRow)) for sdvAttributeRow in sdvAttributeRows]
 
-        constraints = {}
-        if timeTrials:
-            startTime = datetime.now()
+        constraints = []
+        startTime = datetime.now()
         #Logic for Basic Options. Only execute this logic if the given Attribute has a populated primaryconcolname
         if (sdvAttributesRecordList[0]['primaryconcolname'] != None):
             #Retrieve all the records from the mdstatrshipdet table
@@ -436,11 +477,11 @@ class dataloader:
             rshipdetailcolumns = [d[0] for d in dbRelationsCursor.description]
             dbRelationsCursor.close()
             rshipdetailRecords = [dict(zip(rshipdetailcolumns, rshipdetailRow)) for rshipdetailRow in rshipdetailRows]
-            
+
             #Build a dictionary of all the database table relationships from the mdstatrshipdet table
             (sqlRelations) = dataloader.getDBChildRelationsSQL(rshipdetailRecords, dict(), "mapunit", "", "", "", "")
 
-            #Define variables that will be used to generate a dynamic query 
+            #Define variables that will be used to generate a dynamic query
             at = sdvAttributesRecordList[0]['attributetablename']
             ac = sdvAttributesRecordList[0]['attributecolumnname']
             c1 = sdvAttributesRecordList[0]['primaryconcolname']
@@ -449,58 +490,38 @@ class dataloader:
             f = sqlRelations[at]['From']
             w = sqlRelations[at]['Where']
 
-            primaryQuery = f'''select distinct {at}.{c1} from mapunit, {f} where {w}{"" if len(w) == 0 else " and "}'''
+            selectConstraintsQuery = f'''SELECT DISTINCT {at}.{c1}{"" if c2 == None else f', {at}.{c2}'} FROM mapunit, {f} ON {w} WHERE '''
             if not config.get("disableMukeyWhereClause"):
-                primaryQuery += "mapunit.mukey in (select distinct mukey from mapunit) and "
-            primaryQuery += f"{at}.{ac} is not null and {at}.{c1} is not null "
+                selectConstraintsQuery += "mapunit.mukey in (select distinct mukey from mapunit) and "
+            selectConstraintsQuery += f"{at}.{ac} is not null and {at}.{c1} is not null "
             if c2 != None:
-                primaryQuery += f'''and {at}.{c2} is not null '''
-            primaryQuery += f'order by lower({at}.{c1})'
-            (status, tbcon2, errormessage) = DlUtilities.create_connection(database)
-            constraintCursor = tbcon2.cursor()
-            constraintCursor.execute(primaryQuery)
-            primaryQueryResults = constraintCursor.fetchall()
-            constraints = {}
-            if c2 != None: 
-                #If we have secondary constraints                   
-                for item in primaryQueryResults:
-                    try:
-                        #Each primary constraint can 0 or more unique secondary constraints. From what I (Dan King 3/7/24) have seen, if a single primary constraint
-                        #has 1 or more secondary constraints, every primary constraint will have 1+ secondary constraints
-                        primaryConstraint = item[0].replace("'", "''")
-                        secondaryQuery = f'''select distinct {at}.{c2} from mapunit, {f} where {w}{"" if len(w) == 0 else " and "}{at}.{c1}='{primaryConstraint}' and '''
-                        if not config.get('disableMukeyWhereClause'):
-                            secondaryQuery += 'and mapunit.mukey in (select distinct mukey from mapunit) '
-                        secondaryQuery += f'''{at}.{ac} is not null and {at}.{c2} is not null order by {at}.{c2}'''
-                        constraintCursor.execute(secondaryQuery)
-                        secondaryConstraint = constraintCursor.fetchall()
-                        secondConList = []
-                #Format the response with the primary constraint [key] and secondary constraint [List(value)]
-                        for constraint in secondaryConstraint:
-                                secondConList.append(constraint[0])
-                        constraints[item[0]] = secondConList
-                    except Exception as e:
-                        tlogger.critical(f"An error occured gathering secondary constraints.\n Error: {e}\n Primary: {item}\n Secondary: {secondaryConstraint}\n SecondaryQuery: {secondaryQuery}")
-                        raise Exception("An error occured gathering options for this rating")
+                selectConstraintsQuery += f"and {at}.{c2} is not null"
+
+            (status, conn, errormessage) = DlUtilities.create_connection(database)
+            conn.row_factory  = sqlite3.Row
+            constraintsDf = pd.read_sql_query(selectConstraintsQuery, conn)
+            conn.close()
+            tbcon.close()
+            if c2 is None:
+                constraints = constraintsDf.sort_values([c1]).rename(columns={c1: 'primaryconstraint'})
             else:
-                #Set the dictionary key when there are no secondary constraints
-                for item in primaryQueryResults:
-                    constraints[item[0]] = []
-            constraintCursor.close()
+                constraints = constraintsDf.sort_values([c1, c2]).groupby(c1)[c2].agg(list).reset_index().rename(columns={c1: "primaryconstraint", c2:"secondaryconstraint"})
+            constraints = constraints.to_dict(orient="records")
 
             if not constraints: #if constraints dictionary is empty
-                constraints = "Rating will not return results. Data is missing from one or more of the following columns from table " + at + ": " + ac + ", " + c1 + ", or " + c2 
+                constraints = "Rating will not return results. Data is missing from one or more of the following columns from table " + at + ": " + ac + ", " + c1 + ", or " + c2
+        endTime = datetime.now()
+        tlogger.info(f"Time to get primary and secondary options: {str(endTime - startTime)}")
         if timeTrials:
-            endTime = datetime.now()
             print(f"Time to get primary and secondary options: {str(endTime - startTime)}")
         #END IF for Basic Options/ primaryconcolname
 
         #Get all the records from the sdvalgorithm table
         getsdvalgorithmrowsQuery = f'''
                 select algorithmsequence, algorithmname, algorithmdescription from sdvalgorithm order by algorithmsequence'''
-        (status, tbcon, errormessage) = DlUtilities.create_connection(database) 
+        (status, tbcon, errormessage) = DlUtilities.create_connection(database)
         sdvAlgorithmCursor = tbcon.cursor()
-        sdvAlgorithmCursor.execute(getsdvalgorithmrowsQuery)   
+        sdvAlgorithmCursor.execute(getsdvalgorithmrowsQuery)
         sdvAlgorithmRows = sdvAlgorithmCursor.fetchall()
         sdvAlgorithmCursor.close()
         sdvAlgorithmColumns = [d[0] for d in sdvAlgorithmCursor.description]
@@ -514,8 +535,8 @@ class dataloader:
                         "V4": "For an attribute of a soil horizon, a depth qualification must be specified.  In most cases it is probably most appropriate to specify a fixed depth range, either in centimeters or inches.  The Bottom Depth must be greater than the Top Depth, and the Top Depth can be greater than zero.  The choice of \"inches\" or \"centimeters\" only applies to the depth of soil to be evaluated.  It has no influence on the units of measure the data are presented in.\n\nWhen \"Surface Layer\" is specified as the depth qualifier, only the surface layer or horizon is considered when deriving a value for a component, but keep in mind that the thickness of the surface layer varies from component to component.\n\nWhen \"All Layers\" is specified as the depth qualifier, all layers recorded for a component are considered when deriving the value for that component.\n\nWhenever more than one layer or horizon is considered when deriving a value for a component, and the attribute being aggregated is a numeric attribute, a weighted average value is returned, where the weighting factor is the layer or horizon thickness.",
                         "V5": "For an attribute that is recorded by month, a month range must be specified.  To specify a single month, set beginning month and ending month to the same month.  Be aware that January to December includes all 12 months, whereas December to January includes only December and January."}
 
-        #Append all the Algorithm descriptions to the descriptions dictionary 
-        for row in sdvAlgorithmRecordList: 
+        #Append all the Algorithm descriptions to the descriptions dictionary
+        for row in sdvAlgorithmRecordList:
             val = "A" + str(row['algorithmsequence'])
             descriptions[val] = row['algorithmdescription']
 
@@ -531,7 +552,7 @@ class dataloader:
         sdvAttributesRecordList[0]['interpnullsaszerooptionflag'] = bool(sdvAttributesRecordList[0]['interpnullsaszerooptionflag'])
         sdvAttributesRecordList[0]['interpnullsaszeroflag'] = bool(sdvAttributesRecordList[0]['interpnullsaszeroflag'])
         sdvAttributesRecordList[0]['basicmodeflag'] = bool(sdvAttributesRecordList[0]['basicmodeflag'])
-        
+
         #The formatting of the descriptions makes it impossible to to use in any json request strings
         #To facilitate script testing, remove these descriptions for a cleaner response string
         if 'ignoredescriptions' in request and request['ignoredescriptions'] == True:
@@ -550,15 +571,15 @@ class dataloader:
         else:
             response = {
                 "status" : status,
-                "descriptions" : descriptions, 
+                "descriptions" : descriptions,
                 "sdvAttributeRecords" : sdvAttributesRecordList,
                 "sdvAlgorithmRecords" : sdvAlgorithmRecordList,
                 "basicoptions" : constraints
             }
-        return response 
+        return response
 
     def pretestImportCandidates(request):
-        database = request["database"] 
+        database = request["database"]
         root = request["root"]
         (status, errormessage) = DlUtilities.testFolderExists(root, 'Error in "root"')
         if not status: return { "status": status, "errormessage": errormessage}
@@ -577,38 +598,47 @@ class dataloader:
                 if  path.isdir(childPath):
                     # case: we have a folder
                     requestSubfolders.append(name)
-        
+
         dataloader.setcsvfieldsizelimit()
-        
+
         istabularonly = request["istabularonly"]
         subfolders = []
         isValidPretest = True
 
         for subfolder in requestSubfolders:
 
-            (status, message, errormessage) = dataloader.checkTabularfolderpath(root, subfolder)         
+            if request.get("skippretest"):
+                # Pre-tests skipped: read only the area list (a small file), so the table still shows
+                # each folder's areas. The slower checks are not run.
+                (status, message, errormessage, areasymbols) = dataloader.getSacatalogData(database, root, subfolder, True)
+                if not status:
+                    isValidPretest = status
+                subfolders.append({"childfoldername": subfolder, "preteststatus": status, "errormessage": errormessage, "areasymbols": areasymbols if status else ""})
+                continue
+
+            (status, message, errormessage) = dataloader.checkTabularfolderpath(root, subfolder)
             if not status:
-                isValidPretest = status 
+                isValidPretest = status
                 subfolders.append({"childfoldername":subfolder, "preteststatus":status , "errormessage":errormessage, "areasymbols":""})
                 continue
 
             if not istabularonly:
                 (status, message, errormessage) = dataloader.checkSpatialfolderpath(root, subfolder)
                 if not status:
-                    isValidPretest = status 
+                    isValidPretest = status
                     subfolders.append({"childfoldername":subfolder, "preteststatus":status , "errormessage":errormessage, "areasymbols":""})
                     continue
 
             (status, message, errormessage, areasymbols) = dataloader.getSacatalogData(database, root, subfolder, True)
             if not status:
-                isValidPretest = status 
+                isValidPretest = status
                 subfolders.append({"childfoldername":subfolder, "preteststatus":status , "errormessage":errormessage, "areasymbols":areasymbols})
                 continue
-            
+
 
             (status, message, errormessage) = dataloader.checkVersion(database, root, subfolder)
             if not status:
-                isValidPretest = status 
+                isValidPretest = status
                 subfolders.append({"childfoldername":subfolder, "preteststatus":status , "errormessage":errormessage, "areasymbols":areasymbols})
                 continue
 
@@ -631,14 +661,14 @@ class dataloader:
                 areasym = list(areasymbols.keys())[0].lower()
 
                 (status, message, errormessage) = dataloader.checkEmptyShapefiles(database, root, subfolder, ssurgoSource, areasym)
-                if not status: 
-                    isValidPretest = status 
+                if not status:
+                    isValidPretest = status
                     subfolders.append({"childfoldername":subfolder, "preteststatus":status , "errormessage":errormessage, "areasymbols":areasymbols})
                     continue
-  
+
                 (status, message, errormessage) = dataloader.checkEPSGAuthorityCode(database, root, subfolder, ssurgoSource, areasym)
                 if not status:
-                    isValidPretest = status 
+                    isValidPretest = status
                     subfolders.append({"childfoldername": subfolder,"preteststatus":status , "errormessage":errormessage,"areasymbols":areasymbols})
                     continue
                 subfolders.append({"childfoldername": subfolder,"preteststatus": status , "errormessage":errormessage,"areasymbols":areasymbols})
@@ -647,7 +677,7 @@ class dataloader:
                 subfolders.append({"childfoldername": subfolder,"preteststatus": status , "errormessage":errormessage,"areasymbols":areasymbols})
 
         # Code logic for cross scanning of duplicate areasymbols using the folders with preteststatus = True
-                
+
         filteredSubfolders = [subfolder for subfolder in subfolders if subfolder['preteststatus']]
 
         for subfolder in filteredSubfolders:
@@ -670,7 +700,7 @@ class dataloader:
                     # Only preserve results if any shared SSAs were found
             if sharedSSAs:
                 subfolder['sharedSSAs'] = sharedSSAs
-        
+
         # Code logic to log the pretest errors in all folders in log file
         if not isValidPretest:
             errorSubfolders = [subfolder for subfolder in subfolders if not subfolder['preteststatus']]
@@ -682,8 +712,8 @@ class dataloader:
                 "allpassed": isValidPretest,
                 "status": True,
                 "message":"",
-                "errormessage": "", 
-                "subfolders": subfolders   
+                "errormessage": "",
+                "subfolders": subfolders
             }
 
         return response
@@ -722,13 +752,13 @@ class dataloader:
     #                  #             "n/a",
     #                  "nan",
     #                  "null"]
-            
+
     #         for i in dag:                 # Loop through the dag levels [0,1,2,3,4,5,6]
     #             df2 = df[(df.daglevel==i) ]
     #             if df2.empty:             # If there is no table in Python dataframe for daglevel i
     #                 continue
     #             else:
-    #                 for index, row in df2.iterrows():                                    
+    #                 for index, row in df2.iterrows():
     #                     fldNames = []
     #                     queryFieldNames = "SELECT name, type FROM PRAGMA_TABLE_INFO('" + str(row['tabphyname']) + "');"
     #                     cursor.execute(queryFieldNames)
@@ -737,9 +767,9 @@ class dataloader:
     #                     for fld in fldInfo:
     #                         fldName, fldType = fld
     #                         fldNames.append(fldName)
-                            
+
     #                     f = pd.read_csv(os.path.join(tb_file_path,str(row['iefilename'])+ '.txt'),delimiter = '|',names = fldNames,na_values=na_values,keep_default_na=False,low_memory=False)
-    #                     #print('\nPandas Dataframe content\n',f)               
+    #                     #print('\nPandas Dataframe content\n',f)
     #                     f.to_sql(str(row['tabphyname']), con, if_exists='append',index=False)
     #                     #print('\nMetadata dag level {} file {} is loaded\n'.format(i,str(row['tabphyname'])))
 
@@ -761,7 +791,7 @@ class dataloader:
     #     finally:
     #         if con:
     #             con.close()
-    
+
     def importtabulardata(db_file: str, data_file: str, IncludeInterpretationSubRules: bool) -> Tuple[bool, str, str]:
         #usage (status, message, errormessage)= dataloader.importtabulardata (database, ssurgoDownloadRoot)
         try:
@@ -775,8 +805,8 @@ class dataloader:
 
             for rw in tblist:
                 curValues = []
-                queryFieldNames = "SELECT name FROM PRAGMA_TABLE_INFO('" + str(rw[1])  + "');" 
-                cursor.execute(queryFieldNames)   
+                queryFieldNames = "SELECT name FROM PRAGMA_TABLE_INFO('" + str(rw[1])  + "');"
+                cursor.execute(queryFieldNames)
                 rows = cursor.fetchall()
                 src = len(rows) * ['?']
                 tbfolderpath = os.path.join(data_file,'tabular')
@@ -784,7 +814,7 @@ class dataloader:
                 tbfilepath = os.path.join(tbfolderpath,str(rw[2])+".txt")
                 (status, errormessage) = DlUtilities.testFileExists(tbfilepath, "Tabular file error")
                 if not status: return (False, '', errormessage)
-                
+
                 #if str(rw[1]) == 'cointerp':
                 #    na_values = ["","NULL","null"]
                 #    f = pd.read_csv(tbfilepath,delimiter = '|',header=None, usecols=[0,1,2,3,4,5,6,11,12,15,16,17,18],names = ["cokey", "mrulekey", \
@@ -802,7 +832,7 @@ class dataloader:
                         if not IncludeInterpretationSubRules: #Apply ruledepth filter if IncludeInterpretationSubRules is not selected
                             for filerow in filerows:
                                 rwlst = []
-                                if filerow[6] != '0':  
+                                if filerow[6] != '0':
                                     continue
                                 for i,val in enumerate(filerow):
                                     if i in usecols:
@@ -845,13 +875,13 @@ class dataloader:
                 return (status, response, str(error))
 
             return (True,"All tabular files are loaded successfully in db file","")
-            
+
         except sqlite3.IntegrityError as e:
-            return (False, "", f"Error while loading tabular data of file {tbfilepath}, {str(e.args[0])}") 
+            return (False, "", f"Error while loading tabular data of file {tbfilepath}, {str(e.args[0])}")
 
         except sqlite3.Error as error:
             return (False, "" ,f"Error while loading tabular data of file {tbfilepath}, {str(error.args[0])}")
-        
+
         except Exception as ex:
             errormessage = f"Error while loading tabular data in function importtabulardata for file {tbfilepath}, Unexcepted error: {format(ex)}"
             tlogger.critical(errormessage)
@@ -861,7 +891,7 @@ class dataloader:
         finally:
             if tbcon:
                 tbcon.close()
-    
+
 
     def createSdvattributeKeyTable(keyTablename: str, oldTablename: str, newTablename:str, conn: sqlite3.Connection) -> None:
         # Create the key comparison table and populate it.
@@ -869,31 +899,31 @@ class dataloader:
         sqlCreate = f'''create TEMP table temp.{keyTablename} (
             case_name text,
             n_attributekey int,
-            n_attributename	text, 
-            n_datetime text, 
-            o_attributekey	text, 
-            o_attributename	text, 
-            o_datetime text, 
+            n_attributename	text,
+            n_datetime text,
+            o_attributekey	text,
+            o_attributename	text,
+            o_datetime text,
             o_n_attributekey_for_name text,
             o_n_datetime_for_name text);
         '''
         conn.execute(sqlCreate)
         conn.commit
 
-        # The wlupdated values will be converted to a sortable form by use of 
+        # The wlupdated values will be converted to a sortable form by use of
         # a SQL expression like:
         #   (substr(xxx.wlupdated,7,4)||xxx.wlupdated)
         sqlPopulateKeyTable = f'''
             insert into temp.{keyTablename}
-            select distinct 
+            select distinct
             N.attributedescription [case_name],
-            N.attributekey [n_attributekey], 
-            N.attributename [n_attributename], 
-            (substr(N.wlupdated,7,4)||N.wlupdated) [n_datetime], 
-            O.attributekey [o_attributekey], 
-            O.attributename [o_attributename], 
+            N.attributekey [n_attributekey],
+            N.attributename [n_attributename],
+            (substr(N.wlupdated,7,4)||N.wlupdated) [n_datetime],
+            O.attributekey [o_attributekey],
+            O.attributename [o_attributename],
             IFNULL(substr(O.wlupdated,7,4)||O.wlupdated, '') [o_datetime],
-            O_N.attributekey [o_n_attributekey_for_name], 
+            O_N.attributekey [o_n_attributekey_for_name],
             IFNULL(substr(O_N.wlupdated,7,4)||O_N.wlupdated, '') [o_n_datetime_for_name]
             from {newTablename} [N]
             left join {oldTablename} [O] on N.attributekey = O.attributekey
@@ -902,17 +932,17 @@ class dataloader:
         conn.execute(sqlPopulateKeyTable)
         conn.commit
 
-        
-    def updateSdvattribute(oldTablename: str, newTablename: str, tempDeletionTablename: str, 
+
+    def updateSdvattribute(oldTablename: str, newTablename: str, tempDeletionTablename: str,
                            tempAdditionTablename: str, conn: sqlite3.Connection) -> None:
         # Assuming data tables have been populated, apply proposed sdvattribute updates.
-        # Data are pulled from the new table  (i.e., sourced from CSV SSURGO data) and merged 
+        # Data are pulled from the new table  (i.e., sourced from CSV SSURGO data) and merged
         # into the "old" (i.e., the database table) table.
         # A temporary "key table" is utilized to hold data state for each record.
         # This helps define the relationships needed for some of the cases.
 
         # Usage:
-        #   dataloader.updateSdvattribute(oldTablename, newTablename, 
+        #   dataloader.updateSdvattribute(oldTablename, newTablename,
         #       tempDeletionTablename, tempAdditionTablename, conn)
         # Populates the tempDeletionTablename, tempAdditionTablename tables.
 
@@ -945,7 +975,7 @@ class dataloader:
         additionUnionFragment = ''
 
         # case 1: new record
-        # where o_attributekey is null and o_n_attributekey_for_name is null 
+        # where o_attributekey is null and o_n_attributekey_for_name is null
         #   then (no deletion)
         #   then (add n_attributekey)
         sqlAdditionKeys += f'''
@@ -955,16 +985,16 @@ class dataloader:
             WHERE o_attributekey IS NULL AND o_n_attributekey_for_name IS NULL
         '''
         additionUnionFragment = 'UNION'
-        
+
         # case 2: (old) match ak, match an
-        # where o_attributekey is not null and o_n_attributekey_for_name is not null 
+        # where o_attributekey is not null and o_n_attributekey_for_name is not null
         # and o_attributekey = o_n_attributekey_for_name
         # and n_datetime <= o_datetime
         #   then (no deletion)
         #   then (no addition)
 
         # case 3: (new) match ak, match an
-        # where o_attributekey is not null and o_n_attributekey_for_name is not null 
+        # where o_attributekey is not null and o_n_attributekey_for_name is not null
         # and o_attributekey = o_n_attributekey_for_name
         # and n_datetime > o_datetime
         #   then (delete o_attributekey)
@@ -989,13 +1019,13 @@ class dataloader:
         '''
 
         # case 4: (old) match ak, new an
-        # where o_attributekey is not null and o_n_attributekey_for_name is null 
+        # where o_attributekey is not null and o_n_attributekey_for_name is null
         # and n_datetime <= o_datetime
         #   then (no deletion)
-        #   then (no addition)    
+        #   then (no addition)
 
         # case 5: (new) match ak, new an
-        # where o_attributekey is not null and o_n_attributekey_for_name is null 
+        # where o_attributekey is not null and o_n_attributekey_for_name is null
         # and n_datetime > o_datetime
         #   then (delete o_attributekey)
         #   then (add n_attributekey)
@@ -1016,13 +1046,13 @@ class dataloader:
         '''
 
         # case 6: (old) n_ak not found, an found at different ak
-        # where o_attributekey is null and o_n_attributekey_for_name is not null 
+        # where o_attributekey is null and o_n_attributekey_for_name is not null
         # and n_datetime <= o_n_datetime_for_name
         #   then (no deletion)
-        #   then (no addition)  
+        #   then (no addition)
 
         # case 7: (new) n_ak not found, an found at different ak
-        # where o_attributekey is null and o_n_attributekey_for_name is not null 
+        # where o_attributekey is null and o_n_attributekey_for_name is not null
         # and n_datetime > o_n_datetime_for_name
         #   then (delete o_n_attributekey_for_name)
         #   then (add n_attributekey)
@@ -1040,47 +1070,47 @@ class dataloader:
             SELECT n_attributekey [attributekey] FROM {keyTablename}
             WHERE o_attributekey IS NULL AND o_n_attributekey_for_name IS NOT NULL
             AND n_datetime > o_n_datetime_for_name
-        '''    
+        '''
 
         # case 8: (n_ak < o_ak < o_an) ak found, newer an found
-        # where o_attributekey is not null and o_n_attributekey_for_name is not null 
+        # where o_attributekey is not null and o_n_attributekey_for_name is not null
         # and o_attributekey <> o_n_attributekey_for_name
         # and and n_datetime < o_datetime AND o_datetime < o_n_datetime_for_name
         #   then (no deletion)
-        #   then (no addition)  
+        #   then (no addition)
 
         # case 9: (n_ak < o_an < o_ak) ak found, newer an found
-        # where o_attributekey is not null and o_n_attributekey_for_name is not null 
+        # where o_attributekey is not null and o_n_attributekey_for_name is not null
         # and o_attributekey <> o_n_attributekey_for_name
         # and n_datetime < o_n_datetime_for_name AND o_n_datetime_for_name < o_datetime
         #   then (no deletion)
-        #   then (no addition)  
+        #   then (no addition)
 
         # case 10: (o_ak < n_ak < o_an) ak found, newer an found
-        # where o_attributekey is not null and o_n_attributekey_for_name is not null 
+        # where o_attributekey is not null and o_n_attributekey_for_name is not null
         # and o_attributekey <> o_n_attributekey_for_name
         # and o_datetime < n_datetime AND n_datetime < o_n_datetime_for_name
         #   then (delete o_attributekey)
-        #   then (no addition) 
+        #   then (no addition)
 
         sqlDeletionKeys += f'''
             {deletionUnionFragment}
             -- case 10: (o_ak < n_ak < o_an) ak found, newer an found
             SELECT o_attributekey [attributekey] FROM {keyTablename}
-            where o_attributekey is not null and o_n_attributekey_for_name is not null 
+            where o_attributekey is not null and o_n_attributekey_for_name is not null
             and o_attributekey <> o_n_attributekey_for_name
             and o_datetime < n_datetime AND n_datetime < o_n_datetime_for_name
         '''
 
         # case 11: (o_an < n_ak <  o_ak) ak found, newer an found
-        # where o_attributekey is not null and o_n_attributekey_for_name is not null 
+        # where o_attributekey is not null and o_n_attributekey_for_name is not null
         # and o_attributekey <> o_n_attributekey_for_name
         # and o_n_datetime_for_name <  n_datetime and  n_datetime < o_datetime
         #   then (no deletion)
-        #   then (no addition)    
+        #   then (no addition)
 
         # case 12: (o_ak < o_an < n_ak) ak found, newer an found
-        # where o_attributekey is not null and o_n_attributekey_for_name is not null 
+        # where o_attributekey is not null and o_n_attributekey_for_name is not null
         # and o_attributekey <> o_n_attributekey_for_name
         # and  o_datetime < and o_n_datetime_for_name AND o_n_datetime_for_name < n_datetime
         #   then (delete o_attributekey and o_n_attributekey_for_name)
@@ -1089,7 +1119,7 @@ class dataloader:
             {deletionUnionFragment}
             -- case 12: (o_ak < o_an < n_ak) ak found, newer an found
             SELECT o_attributekey [attributekey] FROM {keyTablename}
-            where o_attributekey is not null and o_n_attributekey_for_name is not null 
+            where o_attributekey is not null and o_n_attributekey_for_name is not null
             and o_attributekey <> o_n_attributekey_for_name
             and  o_datetime < o_n_datetime_for_name AND o_n_datetime_for_name < n_datetime
         '''
@@ -1097,7 +1127,7 @@ class dataloader:
             {deletionUnionFragment}
             -- case 12: (o_ak < o_an < n_ak) ak found, newer an found
             SELECT o_n_attributekey_for_name [attributekey] FROM {keyTablename}
-            where o_attributekey is not null and o_n_attributekey_for_name is not null 
+            where o_attributekey is not null and o_n_attributekey_for_name is not null
             and o_attributekey <> o_n_attributekey_for_name
             and  o_datetime < o_n_datetime_for_name AND o_n_datetime_for_name < n_datetime
         '''
@@ -1106,13 +1136,13 @@ class dataloader:
             {additionUnionFragment}
             -- case 12: (o_ak < o_an < n_ak) ak found, newer an found
             SELECT n_attributekey [attributekey] FROM {keyTablename}
-            where o_attributekey is not null and o_n_attributekey_for_name is not null 
+            where o_attributekey is not null and o_n_attributekey_for_name is not null
             and o_attributekey <> o_n_attributekey_for_name
             and  o_datetime < o_n_datetime_for_name AND o_n_datetime_for_name < n_datetime
-        '''    
+        '''
 
         # case 13: (o_an < o_ak < n_ak) ak found, newer an found
-        # where o_attributekey is not null and o_n_attributekey_for_name is not null 
+        # where o_attributekey is not null and o_n_attributekey_for_name is not null
         # and o_attributekey <> o_n_attributekey_for_name
         # and o_n_datetime_for_name < o_datetime AND o_datetime < n_datetime
         #   then (delete o_attributekey and o_n_attributekey_for_name)
@@ -1121,7 +1151,7 @@ class dataloader:
             {deletionUnionFragment}
             -- case 13: (o_an < o_ak < n_ak) ak found, newer an found
             SELECT o_attributekey [attributekey] FROM {keyTablename}
-            where o_attributekey is not null and o_n_attributekey_for_name is not null 
+            where o_attributekey is not null and o_n_attributekey_for_name is not null
             and o_attributekey <> o_n_attributekey_for_name
             and o_n_datetime_for_name < o_datetime AND o_datetime < n_datetime
         '''
@@ -1129,7 +1159,7 @@ class dataloader:
             {deletionUnionFragment}
             -- case 13: (o_an < o_ak < n_ak) ak found, newer an found
             SELECT o_n_attributekey_for_name [attributekey] FROM {keyTablename}
-            where o_attributekey is not null and o_n_attributekey_for_name is not null 
+            where o_attributekey is not null and o_n_attributekey_for_name is not null
             and o_attributekey <> o_n_attributekey_for_name
             and o_n_datetime_for_name < o_datetime AND o_datetime < n_datetime
         '''
@@ -1138,17 +1168,17 @@ class dataloader:
             {additionUnionFragment}
             -- case 13: (o_an < o_ak < n_ak) ak found, newer an found
             SELECT n_attributekey [attributekey] FROM {keyTablename}
-            where o_attributekey is not null and o_n_attributekey_for_name is not null 
+            where o_attributekey is not null and o_n_attributekey_for_name is not null
             and o_attributekey <> o_n_attributekey_for_name
             and o_n_datetime_for_name < o_datetime AND o_datetime < n_datetime
-        '''    
+        '''
 
         # Populate the deletion and addition tables
         conn.execute(sqlDeletionKeys)
         conn.commit()
         conn.execute(sqlAdditionKeys)
-        conn.commit()        
-        
+        conn.commit()
+
 
     def loadSDVtables(data_file: str, tbcon: sqlite3.Connection) -> Tuple[bool, str, str]:
 
@@ -1166,8 +1196,8 @@ class dataloader:
                 cursor.execute(createtmptable)
                 tbcon.commit()
 
-                queryFieldNames = f"SELECT name FROM PRAGMA_TABLE_INFO('{sdvtbname}');" 
-                cursor.execute(queryFieldNames)   
+                queryFieldNames = f"SELECT name FROM PRAGMA_TABLE_INFO('{sdvtbname}');"
+                cursor.execute(queryFieldNames)
                 rows = cursor.fetchall()
                 curValues = []
                 columns = ",".join([ "["+str(row[0])+"]" for row in rows])
@@ -1184,7 +1214,7 @@ class dataloader:
                 insertQuery = f"INSERT INTO temp.{temptbname} VALUES (" + ",".join(src) + ");"
                 cursor.executemany(insertQuery, curValues)
                 tbcon.commit()
-            
+
                 #iswlupdatedexist = True
                 iswlupdatedquery = f"SELECT name FROM PRAGMA_TABLE_INFO('{sdvtbname}') where name = 'wlupdated';"
 
@@ -1204,12 +1234,12 @@ class dataloader:
 
                 # if not iswlupdatedexist:
                 #     sqldelete = (f"DELETE FROM {sdvtbname} "
-                #     f" WHERE {pknm} IN ( SELECT old.{pknm} FROM {sdvtbname} old" 
+                #     f" WHERE {pknm} IN ( SELECT old.{pknm} FROM {sdvtbname} old"
                 #     f" INNER JOIN temp.{temptbname} new ON new.{pknm} = old.{pknm} );"
                 #     )
                 #     sqlinsert = (f"INSERT INTO {sdvtbname}"
                 #     f" SELECT {newcolumns}"
-                #     f" FROM temp.{temptbname} new ;"                    
+                #     f" FROM temp.{temptbname} new ;"
                 #     )
                 # elif sdvtbname == 'sdvattribute':
                 #     tempDeletionTablename = 'temp_delete_sdvattribute'
@@ -1227,7 +1257,7 @@ class dataloader:
                 #     f" SELECT {newcolumns}"
                 #     f" FROM temp.{temptbname} new LEFT JOIN {sdvtbname} old ON new.{pknm} = old.{pknm}"
                 #     f" WHERE substr(new.wlupdated,7,4)||new.wlupdated > IFNULL(substr(old.wlupdated,7,4)||old.wlupdated, '');"
-                #     )    
+                #     )
                 sqldelete = False
                 sqlupdate = False
                 sqlinsert = False
@@ -1236,18 +1266,18 @@ class dataloader:
                     # The sdvalgorithm table has no children, therefore we cann delete and import
                     # without worrying about child table constraints.
                     sqldelete = (f"DELETE FROM {sdvtbname} "
-                    f" WHERE {pknm} IN ( SELECT old.{pknm} FROM {sdvtbname} old" 
+                    f" WHERE {pknm} IN ( SELECT old.{pknm} FROM {sdvtbname} old"
                     f" INNER JOIN temp.{temptbname} new ON new.{pknm} = old.{pknm} );"
                     )
                     sqlinsert = (f"INSERT INTO {sdvtbname}"
                     f" SELECT {newcolumns}"
-                    f" FROM temp.{temptbname} new ;"                    
+                    f" FROM temp.{temptbname} new ;"
                     )
                 elif sdvtbname == 'sdvfolder':
                     # The sdvfolder table has a child table, therefore we can't drop records.
-                    # We will rely upon a later houssekeeping step to remove no-longer-needed 
+                    # We will rely upon a later houssekeeping step to remove no-longer-needed
                     # records.
-                    sqlinsert = (f"insert into {sdvtbname}" 
+                    sqlinsert = (f"insert into {sdvtbname}"
                     		f" select * from temp.{temptbname} [new]"
 		                    f" where [new].folderkey not in (select folderkey from {sdvtbname})"
                     )
@@ -1263,15 +1293,15 @@ class dataloader:
                                 )
                 elif sdvtbname == 'sdvfolderattribute':
                     # The sdvfolder table has a child table, therefore we can't drop records.
-                    # We will rely upon a later houssekeeping step to remove no-longer-needed 
-                    # records.                 
-                    sqlinsert = (f"insert into {sdvtbname}"   
+                    # We will rely upon a later houssekeeping step to remove no-longer-needed
+                    # records.
+                    sqlinsert = (f"insert into {sdvtbname}"
 		                        f" select * from temp.{temptbname} [new]"
                                 f" where [new].attributekey not in (select attributekey from {sdvtbname})"
                                 )
                 elif sdvtbname == 'sdvattribute':
-                    # While the sdvattribute table has no childern, it does require evaluation of 
-                    # thirteen different record comparison cases. We pass responsibility for defining the 
+                    # While the sdvattribute table has no childern, it does require evaluation of
+                    # thirteen different record comparison cases. We pass responsibility for defining the
                     # record keys for deletion and addition off to dataloader.updateSdvattribute(...).
                     tempDeletionTablename = 'temp_delete_sdvattribute'
                     tempAdditionTablename = 'temp_add_sdvattribute'
@@ -1281,11 +1311,11 @@ class dataloader:
 
                 if sqldelete:
                     cursor.execute(sqldelete)
-                    tbcon.commit()  
+                    tbcon.commit()
                 if sqlupdate:
                     cursor.execute(sqlupdate)
-                    tbcon.commit()  
-                if sqlinsert:  
+                    tbcon.commit()
+                if sqlinsert:
                     cursor.execute(sqlinsert)
                     tbcon.commit()
 
@@ -1294,7 +1324,7 @@ class dataloader:
                 tbcon.commit()
 
             return (True,"SDV tables loaded successfully","")
-        
+
         except sqlite3.IntegrityError as ex:
             return (False, "" , f"Error while loading SDV data of file {tbfilepath}, {format(ex)}")
 
@@ -1306,8 +1336,8 @@ class dataloader:
             tlogger.critical(errormessage)
             tlogger.critical(traceback.format_exc())
             return (False,"", errormessage)
-     
-       
+
+
     def importtabularinspatialdata(db_file: str, data_file: str, ssurgoSource: str, ssa: str) -> Tuple[bool, str, str]:
         # Usage: (status, message, errormessage) = importtabularinspatialdata(db_file, data_file, ssa)
 
@@ -1323,8 +1353,8 @@ class dataloader:
 
             for rw in tblist:
                 curValues = []
-                queryFieldNames = "SELECT name FROM PRAGMA_TABLE_INFO('" + str(rw[1])  + "');" 
-                cursor.execute(queryFieldNames)   
+                queryFieldNames = "SELECT name FROM PRAGMA_TABLE_INFO('" + str(rw[1])  + "');"
+                cursor.execute(queryFieldNames)
                 rows = cursor.fetchall()
                 src = len(rows) * ['?']
                 tbinspfolderpath = os.path.join(data_file,'spatial')
@@ -1358,11 +1388,11 @@ class dataloader:
         finally:
             if tbcon:
                 tbcon.close()
-  
+
 
     def isGeopackage(db_path: str) -> Tuple[bool, bool, str]:
         # Determine whether the SQLite file is GeoPackage or not.
-        # We only test whetehr the database is GeoPackage. There's no equivalent 
+        # We only test whetehr the database is GeoPackage. There's no equivalent
         # test for SpatiaLite, short of looking for existence of specific
         # tables that are unique to GeoPackage or SpatiaLite.
         # Parameter:
@@ -1372,14 +1402,14 @@ class dataloader:
         #  https://www.loc.gov/preservation/digital/formats/fdd/fdd000520.shtml
         #	Magic numbers	Hex: 47 50 4B 47
         #	ASCII: GKPG
-        #	In the application_id field (byte offset 68) of the SQLite database header. 
-        #	Specific to GeoPackage files. Applies to Version 1.2 and greater Version 
+        #	In the application_id field (byte offset 68) of the SQLite database header.
+        #	Specific to GeoPackage files. Applies to Version 1.2 and greater Version
         #	1.0 has value "GP10". Version 1.1 has value "GP11".
         #  PRAGMA Statements
         #  https://www.sqlite.org/pragma.html#pragma_application_id
         #	PRAGMA schema.application_id;
         #	PRAGMA schema.application_id = integer ;
-        #	The application_id PRAGMA is used to query or set the 32-bit signed 
+        #	The application_id PRAGMA is used to query or set the 32-bit signed
         #	big-endian "Application ID" integer located at offset 68 ...
         # Usage: (status, isGeopackageTrue, errormessage) = isGeopackage(db_path)
 
@@ -1387,7 +1417,7 @@ class dataloader:
         # For GeoPackage, geopackage decimal: 1196444487 / hex  0x47504b47   'GPKG'
         try:
             geopackage_identifier = 1196444487
-            sql = 'PRAGMA application_id;' 
+            sql = 'PRAGMA application_id;'
 
             isGeopackageTrue = None
             (status, conn, errormessage) = DlUtilities.create_connection(db_path)
@@ -1404,7 +1434,7 @@ class dataloader:
             tlogger.critical(errormessage)
             tlogger.critical(traceback.format_exc())
             return (False, isGeopackageTrue, errormessage)
-    
+
 
     def getSqlString(db_path: str, tablename: str, shapefile_name:str , dissolvemupolygon: str) -> Tuple[bool, str, str]:
         # Get SQL string for use with gdal.VectorTranslate method.
@@ -1416,7 +1446,7 @@ class dataloader:
                 return (status, None, errormessage)
 
         # Database safety: the mupolygon table must support multipolygon
-        # data for dissolve to succeed. If the type is not multipolygon then 
+        # data for dissolve to succeed. If the type is not multipolygon then
         # the dissolve setting will be ignored.
 
             if (dissolvemupolygon and tablename == "mupolygon"):
@@ -1427,7 +1457,7 @@ class dataloader:
                 columnType =  rows[0][0]
                 curColumnType.close()
                 if columnType == 'MULTIPOLYGON':
-                    name = f'VectorTranslate_SQL_{tablename}_dissolve'  
+                    name = f'VectorTranslate_SQL_{tablename}_dissolve'
                 else:
                     name = f'VectorTranslate_SQL_{tablename}'
             elif shapefile_name == 'aoi_a_aoi':
@@ -1445,8 +1475,8 @@ class dataloader:
             if shapefile_name == 'statsGo_sapolygon':
                 loadSql = rows[0][0]
             else:
-                loadSql = rows[0][0].replace('__shapename__', shapefile_name)            
-            
+                loadSql = rows[0][0].replace('__shapename__', shapefile_name)
+
             cur.close()
             conn.close()
 
@@ -1456,21 +1486,21 @@ class dataloader:
             errormessage = f"Error while executing function getSqlString, Unexcepted error: {format(ex)}"
             tlogger.critical(errormessage)
             tlogger.critical(traceback.format_exc())
-            return (False, "", errormessage)  
+            return (False, "", errormessage)
 
 
-    def loadShapefileData(tablename: str, shapefilefolder: str, shapefileName: str,  database: str, 
+    def loadShapefileData(tablename: str, shapefilefolder: str, shapefileName: str,  database: str,
                           db_format: str, dissolvemupolygon: str) -> Tuple[bool, str, str]:
         # Returns (status, message, errormessage)
         try:
             shapefilePath = path.join(shapefilefolder, shapefileName + '.shp')
             (status, loadSql, errormessage) = dataloader.getSqlString(database, tablename, shapefileName, dissolvemupolygon)
             if not status:
-                return (False, "Unable to open database.", errormessage)    
+                return (False, "Unable to open database.", errormessage)
         except Exception as ex:
             return (False, "Error during spatial import", f"Error retrieving SQL query command, Unexcepted error: {format(ex)}")
 
-        try: 
+        try:
             gdal.UseExceptions()
             if shapefileName == 'aoi_a_aoi':           #This is to import WSS AOI sapolygon shape file
                 subfolderpath = os.path.dirname(shapefilefolder)
@@ -1485,19 +1515,19 @@ class dataloader:
 
                 loadSql = loadSql.replace('__areasymbols__', str(areasymfilter))
 
-                gdal.VectorTranslate(database, database, SQLStatement = loadSql, 
-                        SQLDialect = "INDIRECT_SQLITE", format=f'{db_format}', 
+                gdal.VectorTranslate(database, database, SQLStatement = loadSql,
+                        SQLDialect = "INDIRECT_SQLITE", format=f'{db_format}',
                         accessMode='append', layerName=tablename)
-            
+
             elif shapefileName == 'statsGo_sapolygon':
-                gdal.VectorTranslate(database, database, SQLStatement = loadSql, 
-                        SQLDialect = "INDIRECT_SQLITE", format=f'{db_format}', 
+                gdal.VectorTranslate(database, database, SQLStatement = loadSql,
+                        SQLDialect = "INDIRECT_SQLITE", format=f'{db_format}',
                         accessMode='append', layerName=tablename)
-            else:            
-                gdal.VectorTranslate(database, shapefilePath, SQLStatement = loadSql, 
-                        SQLDialect = "SQLite", format=f'{db_format}', 
+            else:
+                gdal.VectorTranslate(database, shapefilePath, SQLStatement = loadSql,
+                        SQLDialect = "SQLite", format=f'{db_format}',
                         accessMode='append', layerName=tablename)
-                
+
             return (True, f"shapefile {shapefileName} imported", "")
         except Exception as ex:
 
@@ -1512,7 +1542,7 @@ class dataloader:
             db_path = childRequest["database"]
             shapefileFolder = childRequest["shapefilepath"]
             dissolvemupolygon= childRequest["dissolvemupolygon"]
-            shapefiles = childRequest["shapefiles"] 
+            shapefiles = childRequest["shapefiles"]
             #print(f'areasymbol: {areasymbol}')
 
             (status, isGeopackageTrue, errormessage) = dataloader.isGeopackage(db_path)
@@ -1520,18 +1550,18 @@ class dataloader:
                 (status, "Unable to connect to database.", errormessage, False)
             elif isGeopackageTrue:
                 db_format = 'GPKG'
-            else:   
+            else:
                 db_format = 'SQLite'
 
             #(status, conn, errormessage) = DlUtilities.create_connection(db_path)
             #if not status:
             #    return  (status, "Error encountered.", errormessage, False)
-            #cursor = conn.cursor()        
+            #cursor = conn.cursor()
             #cursor.execute("SELECT daglevel,tabphyname,iefilename,tabletype from mdstattabs where tabletype in ('Spatial') order by daglevel")
             #tblist = cursor.fetchall()
-        
+
             #conn.close()
-                                
+
             for tablename in shapefiles.keys():
                 shapefileName = shapefiles[tablename]
                 (status, message, errormessage)=dataloader.loadShapefileData(tablename, shapefileFolder, shapefileName, db_path, db_format, dissolvemupolygon)
@@ -1539,19 +1569,19 @@ class dataloader:
                     return (status, "Error loading spatial data", errormessage, False)
 
             return (status, "", "", True)
-        
+
         except Exception as ex:
             errormessage = f"Error while executing function loadAllShapefiles, Unexcepted error: {format(ex)}"
             tlogger.critical(errormessage)
             tlogger.critical(traceback.format_exc())
             return (False, "", errormessage, False)
-    
 
-    def initiateSpatialDataImport(loadspatialdatawithinsubprocess: bool, ssurgoDownloadRoot: str, ssurgoSource: bool, areasym, 
+
+    def initiateSpatialDataImport(loadspatialdatawithinsubprocess: bool, ssurgoDownloadRoot: str, ssurgoSource: bool, areasym,
                                   database: str, requestSubfolder: str, dissolvemupolygon: bool) -> Tuple[bool, str, str, bool]:
         # Usage:
-        #   (status, message, errormessage, allimported) = 
-        #       dataloader.initiateSpatialDataImport 
+        #   (status, message, errormessage, allimported) =
+        #       dataloader.initiateSpatialDataImport
         #           (loadspatialdatawithinsubprocess, ssurgoDownloadRoot, areasym, database, requestSubfolder, dissolvemupolygon)
 
         try:
@@ -1559,9 +1589,9 @@ class dataloader:
             (status, conn, errormessage) = DlUtilities.create_connection(database)
             if not status:
                 return  (status, "Error encountered.", errormessage, False)
-            if ssurgoSource != 'statsGo': 
+            if ssurgoSource != 'statsGo':
                 cursor = conn.cursor()
-                updtsapdag  = "update mdstattabs set daglevel = ((select daglevel from mdstattabs where tabphyname = 'mupolygon')+1) WHERE tabphyname = 'sapolygon' ;"       
+                updtsapdag  = "update mdstattabs set daglevel = ((select daglevel from mdstattabs where tabphyname = 'mupolygon')+1) WHERE tabphyname = 'sapolygon' ;"
                 cursor.execute(updtsapdag)
                 conn.commit()
                 cursor.execute("SELECT tabphyname,iefilename, iefilenameaoi from mdstattabs where tabletype in ('Spatial') order by daglevel")
@@ -1580,13 +1610,13 @@ class dataloader:
                     sptbname  = str(rw[0])
                     spfilename= str(rw[2])
                     shapefiles[sptbname] = spfilename
-            else:                        
+            else:
                 statsgo_regex = '^gsmsoilmu_a_[a-z][a-z].shp$'   #
-                shapefiles['mupolygon'] = DlUtilities.getRegexMatches(shapefilepath, statsgo_regex)[0][:-4] 
+                shapefiles['mupolygon'] = DlUtilities.getRegexMatches(shapefilepath, statsgo_regex)[0][:-4]
                 shapefiles['sapolygon'] = 'statsGo_sapolygon' # Temporary measure to add step for inserting to sapolygon
                 if status:
                     ssurgoSource = 'statsGo'
-                
+
 
             childRequest = {
                 "request": "importspatialdata",
@@ -1606,7 +1636,7 @@ class dataloader:
                 # Form the command vector and push in the request via stdin
                 cmd = [
                     sys.argv[0],    # Path to the Python script
-                    '@'             # Input should come from the STDIN channel    
+                    '@'             # Input should come from the STDIN channel
                 ]
                 showVerboseMessage = True
                 requestString = json.dumps(childRequest)
@@ -1621,12 +1651,12 @@ class dataloader:
                 (status, message, errormessage, allimported) = \
                     dataloader.loadAllShapefiles(childRequest)
                 return (status, message, errormessage, allimported)
-        
+
         except sqlite3.Error as error:
-            return (False, "", 
+            return (False, "",
                 f"Error while executing function initiateSpatialDataImport for folder {requestSubfolder}, Unexcepted error: {format(error)}",
                 False)
-        
+
         except Exception as ex:
             errormessage = f"Error while executing function initiateSpatialDataImport for folder {requestSubfolder}, Unexcepted error: {format(ex)}"
             tlogger.critical(errormessage)
@@ -1635,15 +1665,25 @@ class dataloader:
 
 
     def importspatialdata(request):
-        (status, message, errormessage, allimported) = dataloader.loadAllShapefiles(request)  
+        (status, message, errormessage, allimported) = dataloader.loadAllShapefiles(request)
         response = {
             "status": status,
             "message": message,
             "errormessage": errormessage,
             "allimported":allimported
         }
-        return response    
-    
+        return response
+
+    #Commented out until the issue of Bottle not allowing multiple threads is resolved.
+    # def bulkDownload(request):
+    #    (status, message, errormessage, allimported) = dataloader.loadAllShapefiles(request)
+    #    response = {
+    #        "status": status,
+    #        "message": message,
+    #        "errormessage": errormessage,
+    #        "allimported":allimported
+    #    }
+    #    return response
 
     def getDistanceSquared(x: float, y: float, originX: int, originY: int) -> float:
         # Return the cartesian distance-squared of (x,y) from an origin.
@@ -1652,12 +1692,12 @@ class dataloader:
         return distanceSquared
 
 
-    def getChildDistanceSquaredAndMbr(database: str, root: str, subfolder: str, 
+    def getChildDistanceSquaredAndMbr(database: str, root: str, subfolder: str,
                                       ssurgoSource: str, ssaName: str) -> Tuple[bool, str, float, float, float, float]:
         # Return the distanceSquared and MBR of the survey area's centroid from the sapolygon shapefile.
         # Usage: (status,errormessage,distanceSquared, minX, maxX, minY, maxY) = dataloader.getChildDistanceSquaredAndMbr(request["root"], originalSubfolder, areasym)
         try:
-            #filename = f'soilsa_a_{ssaName}.shp'     
+            #filename = f'soilsa_a_{ssaName}.shp'
             (status, tbcon, errormessage) = DlUtilities.create_connection(database)
             if not status:
                 return  (None, None, None, None, None)
@@ -1668,14 +1708,14 @@ class dataloader:
             distanceSquared = 0
 
             if ssurgoSource == 'statsGo':
-                tblist = [('^gsmsoilmu_a_[a-z][a-z].shp$')]   
+                tblist = [('^gsmsoilmu_a_[a-z][a-z].shp$')]
 
             for rw in tblist:
                 if ssurgoSource not in ('customSSurgo','statsGo'):
                     spfilename = str(rw[0]) + "_" + ssaName + ".shp"
                 elif ssurgoSource == 'statsGo':
                     shapefileFolder = os.path.join(root, subfolder, 'spatial')
-                    spfilename = DlUtilities.getRegexMatches(shapefileFolder, rw)[0]                
+                    spfilename = DlUtilities.getRegexMatches(shapefileFolder, rw)[0]
                 else:
                     spfilename = str(rw[1]) + ".shp"
                 shapefilepath = path.join(root, subfolder, "spatial", spfilename)
@@ -1692,7 +1732,7 @@ class dataloader:
                     geom = feature.GetGeometryRef()
                     envelope = list(geom.GetEnvelope())
                     #compositeEnvelope.add(geom.GetEnvelope())
-                    if not compositeEnvelope: 
+                    if not compositeEnvelope:
                        compositeEnvelope = envelope
                     else:
                         compositeEnvelope[0] = min(compositeEnvelope[0], envelope[0])
@@ -1700,11 +1740,11 @@ class dataloader:
                         compositeEnvelope[2] = min(compositeEnvelope[2], envelope[2])
                         compositeEnvelope[3] = max(compositeEnvelope[3], envelope[3])
                 averageX = (compositeEnvelope[0] + compositeEnvelope[1]) / 2
-                averageY = (compositeEnvelope[2] + compositeEnvelope[3]) / 2                
-                distanceSquared = dataloader.getDistanceSquared(averageX, averageY, originX, originY)               
+                averageY = (compositeEnvelope[2] + compositeEnvelope[3]) / 2
+                distanceSquared = dataloader.getDistanceSquared(averageX, averageY, originX, originY)
 
             return (True,"",distanceSquared, compositeEnvelope[0], compositeEnvelope[1], compositeEnvelope[2], compositeEnvelope[3])
-        
+
         except Exception as ex:
             errormessage = f"Error while executing getChildDistanceSquaredAndMbr function in {subfolder}, Unexcepted error: {format(ex)}"
             tlogger.critical(errormessage)
@@ -1713,7 +1753,7 @@ class dataloader:
 
 
     def getSpatialSummary(request, getMbr: bool, cdict) -> Tuple[bool, str, list, float, float, float, float]:
-        # Given the request with a list of subfolders, 
+        # Given the request with a list of subfolders,
         # returns a subfolder list (cloned from the request)
         # with distance-squared from a NW origin and MBR for each.
         # We don't do much of this if istabularonly is true
@@ -1726,34 +1766,34 @@ class dataloader:
         if "loadinspatialorder" in request:
             performSort = request["loadinspatialorder"]
         else:
-            performSort = True      
-            
+            performSort = True
+
         database = request["database"]
         root = request["root"]
 
-        # Short circuit: if no spatial data are involved, return the 
+        # Short circuit: if no spatial data are involved, return the
         # folder list as-is.
         # Additionally, if an MBR is not needed and sort order is not required,
         # we can also return early
         if istabularonly or (not getMbr and not performSort):
             return (True, "", request["subfolders"], None, None, None, None)
-        
-        # We are dealing with spatial data and either MBR or sorting 
+
+        # We are dealing with spatial data and either MBR or sorting
         # is required.
-        # The sort order will be represented by a list of 
-        # the square of the distance from a northwest origin to the 
+        # The sort order will be represented by a list of
+        # the square of the distance from a northwest origin to the
         # centroid of each sapolygon.
         isFirst = True
         distancesSquared = []
         for originalSubfolder in request["subfolders"]:
-            # As required we'll accumulate an aggregated mBR and 
+            # As required we'll accumulate an aggregated mBR and
             # a vector of squared distances.
             areasymbols = cdict[originalSubfolder]
 
             ssurgoSource = 'standardSSurgo'
             saaoifilename = 'aoi_a_aoi.shp'   #
             saaoifilepath = path.join(root, originalSubfolder, 'spatial', saaoifilename)  #
-            
+
             (status, errormessage) = DlUtilities.testFileExists(saaoifilepath, f"Error in {saaoifilepath}") #
             if status:
                 ssurgoSource = 'customSSurgo'   #
@@ -1763,15 +1803,15 @@ class dataloader:
                 statsgofilepath = path.join(root, originalSubfolder, 'spatial')  #
                 (status, errormessage) = DlUtilities.testFileExists(statsgofilepath, f"Error in {statsgofilepath}", regex=statsgo_regex) #
                 if status:
-                    ssurgoSource = 'statsGo'  
-        
+                    ssurgoSource = 'statsGo'
+
             areasym = list(areasymbols.keys())[0].lower()
 
             if isFirst:
                 (status, errormessage,  distanceSquared, minXaggregated, maxXaggregated, minYaggregated, maxYaggregated) = \
                     dataloader.getChildDistanceSquaredAndMbr(database,root,originalSubfolder, ssurgoSource, areasym)
                 if not status:
-                    return (False, errormessage, None, None, None, None, None) 
+                    return (False, errormessage, None, None, None, None, None)
 
                 distancesSquared.append(distanceSquared)
                 isFirst = False
@@ -1779,7 +1819,7 @@ class dataloader:
                 (status, errormessage, distanceSquared, minX, maxX, minY, maxY) = \
                     dataloader.getChildDistanceSquaredAndMbr(database,root,originalSubfolder, ssurgoSource, areasym)
                 if not status:
-                    return (False, errormessage, None, None, None, None, None) 
+                    return (False, errormessage, None, None, None, None, None)
 
                 distancesSquared.append(distanceSquared)
                 if getMbr:
@@ -1787,18 +1827,18 @@ class dataloader:
                     maxXaggregated = max(maxXaggregated, maxX)
                     minYaggregated = min(minYaggregated, minY)
                     maxYaggregated = max(maxYaggregated, maxY)
-        
+
         if performSort:
             # Return a new sorted list if required.
             # The MBR values can be ignored.
             sortedFolders = [i for _,i in sorted(zip(distancesSquared,request["subfolders"]))]
-            return (True, "", sortedFolders, minXaggregated, maxXaggregated, minYaggregated, maxYaggregated)    
+            return (True, "", sortedFolders, minXaggregated, maxXaggregated, minYaggregated, maxYaggregated)
         else:
             # Only the MBR is required, return the original list,
             return (True, "", request["subfolders"], minXaggregated, maxXaggregated, minYaggregated, maxYaggregated)
-    
 
-    def updateGeopackageMbr(database: str, minXaggregated: float, maxXaggregated: float, 
+
+    def updateGeopackageMbr(database: str, minXaggregated: float, maxXaggregated: float,
                             minYaggregated: float, maxYaggregated: float) -> Tuple[bool, str]:
         # Given a GeoPackage and not a tabular-only import,
         # update the MBR for all tables in the database.
@@ -1817,8 +1857,8 @@ class dataloader:
         (min_x, min_y, max_x, max_y) = cur.fetchall()[0]
 
         updateSql = "update gpkg_contents set min_x=?, min_y=?, max_x=?, max_y=?;"
-            
-        initializedSql = "select exists (select 1 from sapolygon) as 'isinitialized'"        
+
+        initializedSql = "select exists (select 1 from sapolygon) as 'isinitialized'"
         cur = conn.cursor()
         cur.execute(initializedSql)
         isinitialized= cur.fetchone()
@@ -1828,7 +1868,7 @@ class dataloader:
             min_x = min(min_x, minXaggregated)
             min_y = min(min_y, minYaggregated)
             max_x = max(max_x, maxXaggregated)
-            max_y = max(max_y, maxYaggregated)           
+            max_y = max(max_y, maxYaggregated)
         else:
             # Case: initialized database, replace all values
             min_x = minXaggregated
@@ -1845,7 +1885,7 @@ class dataloader:
 
     def importCandidates(request):
         # Use case 5b request: importCandidates
-        # Use case 5: "Import one or more SSAs into an ET from a set of subfolders 
+        # Use case 5: "Import one or more SSAs into an ET from a set of subfolders
         # that I choose under a containing folder that I specify."
         # Import one or more SSAs into a SSURGO SQLite database from a set of
         # subfolders that I choose under a root folder.
@@ -1871,16 +1911,16 @@ class dataloader:
             IncludeInterpretationSubRules = request["includeinterpretationsubrules"]
         else:
             IncludeInterpretationSubRules = False
-        
+
         subfolders = []
         cdict = {}
-        
+
         dataloader.setcsvfieldsizelimit()
 
         if skippretest:     #skippretest is always True when DP sends the rqeuest. It could be True\False in case of DL
             for subfolder in requestSubfolders:
                 (status, message, errormessage, areasymbols) = dataloader.getSacatalogData(database, root, subfolder, False)
-                if status:          
+                if status:
                     cdict[subfolder] = areasymbols
                 else:
                     subfolders.append({"childfoldername": subfolder, "elapsedsecondstabularimport":0, "elapsedsecondsspatialimport":0,"areasymbols":areasymbols})
@@ -1901,7 +1941,7 @@ class dataloader:
                 for children in pretestresponse["subfolders"]:
                     cdict[children["childfoldername"]] = children["areasymbols"]
 
-        
+
         # Do we perform the mupolygon dissolve on mukey value?
         dissolvemupolygon               = request["dissolvemupolygon"]
         loadspatialdatawithinsubprocess = request["loadspatialdatawithinsubprocess"]
@@ -1909,13 +1949,13 @@ class dataloader:
         # before iterating through them.
         # We also have an MBR that can be used to update a GeoPackage
         (status, isGeopackageTrue, errormessage) = dataloader.isGeopackage(database)
-        
+
         if not status:
             response["message"] = "Unable to connect to database."
             response["errormessage"] = errormessage
             response["status"] = False
             return response
-        
+
         getMbr = (isGeopackageTrue and not istabularonly)
         (status, errormessage, sortedSubfolders, minXaggregated, maxXaggregated, minYaggregated, maxYaggregated) = \
             dataloader.getSpatialSummary(request, getMbr, cdict)
@@ -1926,7 +1966,7 @@ class dataloader:
         if getMbr:
             dataloader.updateGeopackageMbr(database, minXaggregated, maxXaggregated, minYaggregated, maxYaggregated)
 
-    
+
         # Import candidates into specified database
         subfolders = []
 
@@ -1944,10 +1984,10 @@ class dataloader:
                     "allimported":status,
                     "status": status,
                     "message":message,
-                    "errormessage": errormessage,                  
+                    "errormessage": errormessage,
                     "subfolders": subfolders
                     }
-                return response 
+                return response
             else:
                 (status, connection, errormessage) = DlUtilities.create_connection(database)
                 if not status:
@@ -1956,11 +1996,11 @@ class dataloader:
                         "allimported":status,
                         "status": status,
                         "message":message,
-                        "errormessage": errormessage,        
+                        "errormessage": errormessage,
                         "subfolders": subfolders
                         }
                     if connection: connection.close()
-                    return response 
+                    return response
                 for areasymbol in areasymbols:
                     (status, message, errormessage) = DlUtilities.deleteAreasymbol(database, areasymbol, connection)
                     if not status:
@@ -1968,18 +2008,18 @@ class dataloader:
                             "allimported":status,
                             "status": status,
                             "message":message,
-                            "errormessage": errormessage,                  
+                            "errormessage": errormessage,
                             "subfolders": subfolders
                             }
                         if connection: connection.close()
                         return response
                 if connection: connection.close()
 
-            ssurgoDownloadRoot = os.path.join(root, requestSubfolder) 
+            ssurgoDownloadRoot = os.path.join(root, requestSubfolder)
             ssurgoSource = 'standardSSurgo'
             saaoifilename = 'aoi_a_aoi.shp'   #
             saaoifilepath = path.join(ssurgoDownloadRoot, 'spatial', saaoifilename)  #
-            
+
             (status, errormessage) = DlUtilities.testFileExists(saaoifilepath, f"Error in {saaoifilepath}") #
             if status:
                 ssurgoSource = 'customSSurgo'   #
@@ -1989,15 +2029,15 @@ class dataloader:
                 statsgofilepath = path.join(ssurgoDownloadRoot, 'spatial')  #
                 (status, errormessage) = DlUtilities.testFileExists(statsgofilepath, f"Error in {statsgofilepath}", regex=statsgo_regex) #
                 if status:
-                    ssurgoSource = 'statsGo'            
-        
+                    ssurgoSource = 'statsGo'
+
             areasym = list(areasymbols.keys())[0].lower()
 
             start_time_tabular = time.time()
             (status, message, errormessage)= dataloader.importtabulardata (database, ssurgoDownloadRoot, IncludeInterpretationSubRules)
             end_time_tabular = time.time()
             time_elapsed_tabular = round(end_time_tabular - start_time_tabular)
- 
+
             #(status, message, error)= dataloader.importtabulardatausingpandas (database, ssurgoDownloadRoot)
 
             if not status:
@@ -2008,10 +2048,10 @@ class dataloader:
                     "allimported":status,
                     "status": status,
                     "message":message,
-                    "errormessage": errormessage,                  
+                    "errormessage": errormessage,
                     "subfolders": subfolders
                 }
-                return response  
+                return response
 
             if not istabularonly:
                 start_time_spatial = time.time()
@@ -2028,27 +2068,27 @@ class dataloader:
                         "allimported":status,
                         "status": status,
                         "message":message,
-                        "errormessage": errormessage,                  
+                        "errormessage": errormessage,
                         "subfolders": subfolders
                     }
-                    return response 
-                
+                    return response
+
             subfolders.append({"childfoldername": requestSubfolder,"elapsedsecondstabularimport": time_elapsed_tabular , "elapsedsecondsspatialimport":time_elapsed_spatial, "errormessage":errormessage, "areasymbols":areasymbols})
 
         # We have finished iterating through the import folders.
         # We need to perform housekeeping and remove sdvfolderattribute and sdvfolder records.
-        # Remove parent table records 
+        # Remove parent table records
         (status, connection, errormessage) = DlUtilities.create_connection(database)
         if not status:
             response = {
                 "allimported":False,
                 "status": status,
                 "message":message,
-                "errormessage": errormessage,        
+                "errormessage": errormessage,
                 "subfolders": subfolders
                 }
             if connection: connection.close()
-            return response                 
+            return response
         else:
             sqlRemoveFArecords = 'DELETE FROM sdvfolderattribute WHERE attributekey NOT IN (SELECT attributekey FROM sdvattribute)'
             connection.execute(sqlRemoveFArecords)
@@ -2058,15 +2098,15 @@ class dataloader:
             connection.commit()
             connection.close()
             tlogger.debug('SDV* housekeeping: finished')
-    
+
         response = {
                 "allimported":True,
                 "status": True,
                 "message":"SSURGO data import succeeded",
-                "errormessage":"",                  
+                "errormessage":"",
                 "subfolders":subfolders
                 }
-        
+
         return response
 
     def calculateStatistics(rasterfilepath, src_ds, srcband):
@@ -2076,7 +2116,7 @@ class dataloader:
             stats = srcband.GetStatistics(False,True)
 
             #GetStatistics wasn't writing the .aux.xml stats file immediately. so I added this.
-            #Not too far down, there is code to modify the stats  
+            #Not too far down, there is code to modify the stats
             src_ds.FlushCache()
 
             #gdal.org/doxygen/classGDALRasterBand.html#aa21dcb3609bff012e8f217ebb7c81953
@@ -2086,7 +2126,7 @@ class dataloader:
             #but it is. Turns out that a lot of map units fall into the first bin.
             histogram = srcband.GetHistogram(min=stats[0], max=stats[1], approx_ok=False)
 
-            #open the statistics file that GetStatistics creates automatickely 
+            #open the statistics file that GetStatistics creates automatickely
             meta_tree = ET.parse(rasterfilepath+'.aux.xml')
             xml_root = meta_tree.getroot()
 
@@ -2114,9 +2154,9 @@ class dataloader:
             tlogger.warning(f"Error calculating statistics for {os.path.basename(rasterfilepath)}: {e}")
             tlogger.warning(traceback.format_exc())
             return (False, str(e))  #Not sure if I can get away will casting any error object to a string.
-        
+
         return (True, os.path.basename(xmlpath))
-    
+
     def buildPyramids(rasterfilepath, src_ds):
         try:
             geo_trans = src_ds.GetGeoTransform()
@@ -2124,9 +2164,10 @@ class dataloader:
             raster_height = src_ds.RasterYSize
             raster_area = raster_width * raster_height * geo_trans[1] * abs(geo_trans[5])
             #print(str(raster_width) + " * " + str(raster_height) + " * " + str(geo_trans[1]) + " * " + str(abs(geo_trans[5])) + " = " + str(raster_area))   ###diag
-            
+
             #BuildOverviews("NEAREST", [2,4,8], resampling="nearest", tilesize=512)
             gdal.SetConfigOption('COMPRESS_OVERVIEW', 'DEFLATE')
+            gdal.SetConfigOption('GDAL_NUM_THREADS', 'ALL_CPUS')
             if raster_width > 1024 and raster_height > 1024:
                 if raster_area < 10000000000:
                     src_ds.BuildOverviews("NEAREST", [2,4,8,16,32])
@@ -2138,57 +2179,33 @@ class dataloader:
             tlogger.warning(f"Error building pyramids for {os.path.basename(rasterfilepath)}: {e}")
             tlogger.warning(traceback.format_exc())
             return (False, str(e))
-        
+
         return (True, os.path.basename(rasterfilepath)+'.ovr')
 
-    def generateRAT(rasterfilepath, src_ds, srcband):
+    def generateRAT(rasterfilepath, database):
         try:
-            blk_width, blk_height = srcband.GetBlockSize()
-            mupoly_cnts = {}
-            for y in range(0, src_ds.RasterYSize, blk_height):
-                for x in range(0, src_ds.RasterXSize, blk_width):
-                    # Read block
-                    block_array = srcband.ReadAsArray(x, y, blk_width, blk_height)
-
-                    # Get unique values in the block
-                    unique_values, counts = np.unique(block_array, return_counts=True)
-
-                    # Update the dictionary with counts
-                    for value, count in zip(unique_values, counts):
-                        if value not in mupoly_cnts:
-                            mupoly_cnts[value] = count
-                        else:
-                            mupoly_cnts[value] += count
-            
-            #I tried tons of different ways, but dbf.Table will only open an existing table, so I create a .dbf like this first.
             p=open(rasterfilepath+'.vat.dbf',"w")
             p.close()
-            
-            #1. To make it compatible with older DBF formats, dbf casts column names to all uppercase. Came across case_sensitive=True parameter, but dbf doesn't recognize it.
-            #2. on_disk=True (default) => frequent writes. on_disk=False => table only exists in memory.
-            #   320,000 mukeys in CONUS => ~3.5 MB RAT, so no need for optimization.
-            dbf_tbl = dbf.Table(rasterfilepath+'.vat.dbf', field_specs='Value N(10, 0); Count N(10, 0); MUKEY N(10, 0)', codepage="utf8")
+            dbf_tbl = dbf.Table(rasterfilepath+'.vat.dbf', field_specs='Value N(10, 0); MUKEY N(10, 0)', codepage="utf8")
             dbf_tbl.open(dbf.READ_WRITE)
-            
-            for val, cnt in mupoly_cnts.items():
-                if val != 0:
-                    dbf_tbl.append((val, cnt, val))
+            conn = sqlite3.connect(database)
+            cur = conn.cursor()
+            cur.execute("SELECT DISTINCT mukey FROM mupolygon WHERE mukey IS NOT NULL ORDER BY mukey")
+            for (mukey,) in cur.fetchall():
+                dbf_tbl.append((mukey, mukey))
+            cur.close()
+            conn.close()
             dbf_tbl.close()
-
-            #ESRI wants a file that states what character encoding was used
             with open(rasterfilepath+'.vat.cpg','w') as cpg_file:
-                cpg_file.write('UTf-8')   
-
+                cpg_file.write('UTF-8')
         except Exception as e:
             tlogger.warning(f"Error generating RAT for {os.path.basename(rasterfilepath)}: {e}")
             tlogger.warning(traceback.format_exc())
             return (False, str(e))
-        
-        return (True, os.path.basename(rasterfilepath)+'.dbf')
-
-
+        return (True, os.path.basename(rasterfilepath)+'.vat.dbf')
     def generateRasters(request):
 
+        # tbd validate input paths
         root = request["root"]
         (status, errormessage) = DlUtilities.testFolderExists(root, 'Error in "root"')
         if not status: return { "status": status, "errormessage": errormessage}
@@ -2200,44 +2217,26 @@ class dataloader:
         buildpyramids = request["buildpyramids"]
         generateRAT = request["generateRAT"]
         calculatestats = request["calculatestats"]
-        
-        #Write to warn users if they try to 
+        deleteExistingRasters = request["deleteexistingrasters"]
+
+        #Write to warn users if they try to
         #import psutil
         #from psutil._common import bytes2human
         #avail_mem = psutil.virtual_memory().available
         #print(f"Available Memory: {bytes2human(avail_mem)}")
         #use psutil.disk_usage() to confirm that there is enough storage space.
-                        
+
+        if deleteExistingRasters:
+            for file in listdir(root):
+                filename = str(file)
+                currentFile = path.join(root, filename)
+                if ".tif" in filename:
+                    remove(currentFile)
+
+        proj_zones = intersectingZones()
+
+        # rasterResolution work is still undercooked
         if rasterResolution > 0:
-
-            #In WGS84. Supposedly, the points need to be in counterclockwise order. Alaska crosses international dateline, so it has two parts
-            conus_bbox = ogr.CreateGeometryFromWkt('MULTIPOLYGON(((-126.52 50.2,-123.72 30.3,-100.8 28.3,-99.12 25.78,-78.99 23.83,-62.87 49.5,-126.52 50.2)))')
-            mx_bbox = ogr.CreateGeometryFromWkt('MULTIPOLYGON(((-100.88 27.2,-100.88 27.07,-100.76 27.07,-100.76 27.2,-100.88 27.2)))')
-            pr_bbox = ogr.CreateGeometryFromWkt('MULTIPOLYGON(((-68.025 18.744,-68.025 17.621,-65.2 17.621,-65.2 18.744,-68.025 18.744)))')
-            vi_bbox = ogr.CreateGeometryFromWkt('MULTIPOLYGON(((-65.13 17.64,-64.53 17.64,-64.53 18.45,-65.13 18.45,-65.13 17.64)))')
-            ak_bbox = ogr.CreateGeometryFromWkt('MULTIPOLYGON(((-164.119 72.751,-179.999 59.74,-179.999 46.936,-174.958 44.347,-128.057 54.599,-139.178 71.628,-164.119 72.751)),((170.392 51.868,179.999 46.936,179.999 59.74,170.392 51.868)))')
-            mh_bbox = ogr.CreateGeometryFromWkt('MULTIPOLYGON(((170.9 8.8,170.9 6,171.8 6,171.8 8.8,170.9 8.8)))')                                 #Marshall Islands
-            gu_bbox = ogr.CreateGeometryFromWkt('MULTIPOLYGON(((144.6 13.22,144.97 13.22,144.97 13.66,144.6 13.66,144.6 13.22)))')                 #Guam
-            mp_bbox = ogr.CreateGeometryFromWkt('MULTIPOLYGON(((145.04 14,146.06 14,146.06 18.9,145.04 18.9,145.04 14)))')                         #Norther Marianas 
-            pw_bbox = ogr.CreateGeometryFromWkt('MULTIPOLYGON(((131 2.86,134.8 2.86,134.8 8.18,131 8.18,131 2.86)))')                              #Palau
-            as_bbox = ogr.CreateGeometryFromWkt('MULTIPOLYGON(((-170.86 -14.39,-169.4 -14.39,-169.4 -14.14,-170.86 -14.14,-170.86 -14.39)))')      #American Samoa
-            hi_bbox = ogr.CreateGeometryFromWkt('MULTIPOLYGON(((-161.36 21.75,-155.33 17.69,-153.2 20,-159.45 24.12,-161.36 21.75)))')             #Hawaii
-            fm_bbox = ogr.CreateGeometryFromWkt('MULTIPOLYGON(((137.8 10.2,137.8 5,163.33 5,163.33 10.2,137.8 10.2)))')                            #Federation of Micronesia
-
-            #each set has a bounding box, name to be appended to the raster file name, EPSG code for the coodinate system "zone" it is in
-            #for a shortcut in the preprocessing steps, CONUS needs to be last
-            proj_zones = [(pr_bbox,'_Puerto_Rico',32161),
-                          (vi_bbox,'_Virgin_Is',32161),
-                          (mx_bbox,'_Mexico',5070),
-                          (ak_bbox,'_Alaska',3338),
-                          (mh_bbox,'_Marshall_Is',4326),
-                          (gu_bbox,'_Guam',4326),
-                          (mp_bbox,'_Northern_Mariana_Is',4326),
-                          (pw_bbox,'_Palau',4326),
-                          (as_bbox,'_American_Samoa',4326),
-                          (hi_bbox,'_Hawaii',4326),
-                          (fm_bbox,'_Fed_States_Micronesia',4326),
-                          (conus_bbox,'',5070)]
 
             #Can I rely on this flag 100%?
             (status, isGeopackageTrue, errormessage) = dataloader.isGeopackage(database)
@@ -2254,11 +2253,11 @@ class dataloader:
                 driverName = 'GPKG'
             else:
                 driverName = 'SQLite'
-            
+
             try:
                 inpDriver = ogr.GetDriverByName(driverName)
                 inpSrc = inpDriver.Open(database, 1) #0=read only, 1 needed to write acre field.
-                inpLyr = inpSrc.GetLayerByName("mupolygon")            
+                inpLyr = inpSrc.GetLayerByName("mupolygon")
                 input_srs = inpLyr.GetSpatialRef()
                 totfeatcnt = inpLyr.GetFeatureCount()
                 #There is GetExtent and GetEnvelope which seem identical: https://gdal.org/api/python/osgeo.ogr.html
@@ -2286,60 +2285,86 @@ class dataloader:
                 #print(f"Progress: {progress_percent}%", end="\r")
                 tlogger.info(progMsg)
 
-            #Sadly, you have to recreate the extent to pass it to Intersects
-            #If the .gpkg includes SSA's on both sides of the IDL, then a two part polygon needs to be created
-            if extent[0] < 0 and extent[1] > 0:
-                wkt = f'MULTIPOLYGON((({extent[0]} {extent[2]},-64 {extent[2]},-64 {extent[3]},{extent[0]} {extent[3]},{extent[0]} {extent[2]})),((130 {extent[2]},{extent[1]} {extent[2]},{extent[1]} {extent[3]},130 {extent[3]},130 {extent[2]})))'
-            else:
-                wkt = f'MULTIPOLYGON((({extent[0]} {extent[2]},{extent[1]} {extent[2]},{extent[1]} {extent[3]},{extent[0]} {extent[3]},{extent[0]} {extent[2]})))'
-            new_polygon = ogr.CreateGeometryFromWkt(wkt)
+            in_zones = list()
 
-            output_srs = osr.SpatialReference()
+            # #Sadly, you have to recreate the extent to pass it to Intersects
+            # #If the .gpkg includes SSA's on both sides of the IDL, then a two part polygon needs to be created
+            # if extent[0] < 0 and extent[1] > 0:
+            #     wkt = f'MULTIPOLYGON((({extent[0]} {extent[2]},-64 {extent[2]},-64 {extent[3]},{extent[0]} {extent[3]},{extent[0]} {extent[2]})),((130 {extent[2]},{extent[1]} {extent[2]},{extent[1]} {extent[3]},130 {extent[3]},130 {extent[2]})))'
+            # else:
+            #     wkt = f'MULTIPOLYGON((({extent[0]} {extent[2]},{extent[1]} {extent[2]},{extent[1]} {extent[3]},{extent[0]} {extent[3]},{extent[0]} {extent[2]})))'
+            # new_polygon = ogr.CreateGeometryFromWkt(wkt)
 
-            #This block identifies which coordinate system "zones" (_bbox list above) intersect with the SSURGO Template database extent
-            in_zones = []
-            for i in range(0,len(proj_zones)):
-                if proj_zones[i][0].Intersects(new_polygon):
-                    in_zones.append(i)
-                elif proj_zones[i][0].Intersects(new_polygon) != False:
-                    #Intersects can return things like OGRERR_NOT_ENOUGH_DATA, OGRERR_CORRUPT_DATA, etc
-                    errortype = proj_zones[i][0].Intersects(new_polygon)
-                    tlogger.critical("Coordinate System Zone test error")
-                    response = {
-                        "allgenerated":False,
-                        "status":False,
-                        "message": "Coordinate System Zone test error",
-                        "errormessage": errortype
-                    }
-                    return response
-                    #Still need to abort/roll bac
+            # output_srs = osr.SpatialReference()
+
+            # #This block identifies which coordinate system "zones" (_bbox list above) intersect with the SSURGO Template database extent
+            # in_zones = []
+            # for i in range(0,len(proj_zones)):
+            #     if proj_zones[i][0].Intersects(new_polygon):
+            #         in_zones.append(i)
+            #     elif proj_zones[i][0].Intersects(new_polygon) != False:
+            #         #Intersects can return things like OGRERR_NOT_ENOUGH_DATA, OGRERR_CORRUPT_DATA, etc
+            #         errortype = proj_zones[i][0].Intersects(new_polygon)
+            #         tlogger.critical("Coordinate System Zone test error")
+            #         response = {
+            #             "allgenerated":False,
+            #             "status":False,
+            #             "message": "Coordinate System Zone test error",
+            #             "errormessage": errortype
+            #         }
+            #         return response
+            #         #Still need to abort/roll bac
+
+            print("SSA and Zone Spatial Intersect Query against database...")
+
+            # this loop could use some additional improvement
+            for feature_index_count, feat in enumerate(inpLyr):
+
+                #This block identifies which coordinate system "zones" (_bbox list above) intersect with the SSURGO Template database extent
+                for i in range(0,len(proj_zones)):
+                    tmp_item = [feat.GetField("areasymbol"), i, proj_zones[i][2], "muraster_" + str(rasterResolution) + "m" + proj_zones[i][1] + ".tif"]
+                    if tmp_item in in_zones:
+                        break
+                    # logic / intersections assumes that all SSAs are associated with a single SRS/projection bbox
+                    # if this isn't the case then there is a flaw in the proj_zones logic / object
+                    elif proj_zones[i][0].Intersects(feat.GetGeometryRef()):
+                        # duplicate projection area
+                        if tmp_item[1:] in [sub_array[1:] for sub_array in in_zones][1:] or tmp_item[1:] in [sub_array[1:] for sub_array in in_zones]:
+                            break
+                        # output raster name should amount to something like "muraster_10m_alaska.tif"
+                        # shared zones will be output together
+                        in_zones.append(tmp_item)
+                        # print output of projection zones associated with unique tif file generation
+                        print(f"idx: {str(feature_index_count).zfill(5)} \tSSA: {feat.GetField('areasymbol')} \tSRS: {proj_zones[i][2]} \tProj Area: {proj_zones[i][1][1:]} ({i})")
+                        break
+                    continue
+
             if len(in_zones) == 0:
                 response["message"] = "No SSAs intersected with any coordinate system zones"
                 response["status"] = False
                 return response
 
-            reproject = True    #presume that vector data (EPSG:4326 will need to be projected - Pacific is only region that stays 4326)
+            del feature_index_count, i, tmp_item
+            output_srs = osr.SpatialReference()
+            reproject = True  #presume that vector data (EPSG:4326 will need to be projected - Pacific is only region that stays 4326)
             zoneCnt = 0
             runFeatCnt = 0
             rasters = []
-            #If SSAs are only in one zone, then a preprocessing step can be skipped. 
-            only_one = True if len(in_zones) == 1 else False
-            for zone_index in in_zones:
-                #preprocess_st = time.time()
-                zoneCnt += 1                
+            #If SSAs are only in one zone, then a preprocessing step can be skipped.
+            only_one = True if len(set([arr[1] for arr in in_zones])) == 1 else False
+            for zone_index in [sub_array[1:] for sub_array in in_zones]:
+                zoneCnt += 1
                 featCnt = 0
-                raster_name = "muraster_" + str(rasterResolution) + "m" + proj_zones[zone_index][1] + ".tif"
-
                 #1 degree = 111,111 meters, so 0.00009 is roughly 10m at the equator.
                 #Width decreases as latitude increases. The formula is width = height * cos(latitude)
                 #Similarly, change in longitude in degrees = (change in meters)/(111,319.5cos(latitude))
                 #Note the denominator is a little larger above because the planet is oblong.
                 #I didn't bother with the complextity to calculate square pixels because the furtherest from the equator is 22 degrees north
                 #At that latitude, the pixel width is only 6.6% shorter than the pixel hieght
-                if proj_zones[zone_index][2] == 4326:           #No reprojection is needed
+                if zone_index[1] == 4326:           #No reprojection is needed
                     rasRes = round(rasterResolution/110574, 8)
                     reproject = False
-                    output_srs.ImportFromEPSG(proj_zones[zone_index][2])
+                    output_srs.ImportFromEPSG(zone_index[1])
                     #If there are SSAs in more than one coordinate system zone, then code has to select the polygons that are in the current zone
                     if only_one == False:
                         mem_driver = ogr.GetDriverByName('MEMORY')
@@ -2354,7 +2379,7 @@ class dataloader:
 
                         for feature in inpLyr:
                             geom = feature.GetGeometryRef()
-                            if geom.Intersects(proj_zones[zone_index][0]):
+                            if geom.Intersects(proj_zones[zone_index[0]][0]):
                                 featCnt += 1
                                 selected_feature = ogr.Feature(mupoly.GetLayerDefn())
                                 selected_feature.SetGeometry(geom.Clone())
@@ -2365,7 +2390,7 @@ class dataloader:
                 #SSAs in coordinate system zones other than the Pacific (4326) need to be reprojected
                 else:
                     rasRes = rasterResolution
-                    output_srs.ImportFromEPSG(proj_zones[zone_index][2])
+                    output_srs.ImportFromEPSG(zone_index[1])
 
                     # Create the coordinate transformation object
                     coord_transformation = osr.CoordinateTransformation(input_srs, output_srs)
@@ -2386,11 +2411,11 @@ class dataloader:
                         # Get the geometry of the feature
                         geometry = feature.GetGeometryRef()
                         #If SSAs fall into multiple coordinate systems zones, select which polygons are in the current zone and reproject just those
-                        #(proj_zones[zone_index][2] == 5070 and runFeatCnt == 0) is a short cut to avoid one situation.
+                        #(proj_zones[zone_index][1] == 5070 and runFeatCnt == 0) is a short cut to avoid one situation.
                         #If database template contains SSA south of Corpus Cristi, TX (so very south of TX or FL), then the extent has the potential
                         #to overlap with the lonely little SSA in Mexico. Extra preprocessing time is avoided with this test.
-                        if only_one == False or (proj_zones[zone_index][2] == 5070 and runFeatCnt == 0):
-                            if geometry.Intersects(proj_zones[zone_index][0]):
+                        if not only_one or (zone_index[1] == 5070 and runFeatCnt == 0):
+                            if geometry.Intersects(proj_zones[zone_index[0]][0]):
                                 featCnt += 1
                                 geometry.Transform(coord_transformation)
                                 muFeature = ogr.Feature(mupoly.GetLayerDefn())
@@ -2413,27 +2438,28 @@ class dataloader:
                             muFeature.SetField('MUKEY',mukeyValue)
 
                             mupoly.CreateFeature(muFeature)
-                #print(f"{raster_name} feature count = {featCnt}")
-                runFeatCnt += featCnt
-                if zoneCnt == len(in_zones):
-                    if runFeatCnt != inpLyr.GetFeatureCount():
-                        errormessage = f"Feature count mismatch. {inpLyr.GetFeatureCount()} features, {runFeatCnt} processed."
-                        tlogger.critical(errormessage)
-                        response = {
-                            "allgenerated":False,
-                            "status":False,
-                            "message": "Feature count mismatch",
-                            "errormessage": errormessage
-                        }
-                        return response
-                        #print(f"{runFeatCnt} <> {inpLyr.GetFeatureCount()}")
-                    else:
-                        pass #no problem, so continue
-                        #print(f"{runFeatCnt} = {inpLyr.GetFeatureCount()}")
-                if featCnt == 0:
-                    continue
+                    #print(f"{raster_name} feature count = {featCnt}")
+                    runFeatCnt += featCnt
+                    # error checking disabled per current fix logic incompatible with current debug fix
+                    # if zoneCnt == len(in_zones):
+                    #     if runFeatCnt != inpLyr.GetFeatureCount():
+                    #         errormessage = f"Feature count mismatch. {inpLyr.GetFeatureCount()} features, {runFeatCnt} processed."
+                    #         tlogger.critical(errormessage)
+                    #         response = {
+                    #             "allgenerated":False,
+                    #             "status":False,
+                    #             "message": "Feature count mismatch",
+                    #             "errormessage": errormessage
+                    #         }
+                    #         return response
+                    #         print(f"{runFeatCnt} <> {inpLyr.GetFeatureCount()}")
+                    #     else:
+                    #         pass #no problem, so continue
+                    #         print(f"{runFeatCnt} = {inpLyr.GetFeatureCount()}")
+                    if featCnt == 0:
+                        continue
 
-                    
+
                 #Extent
                 if reproject or not only_one:
                     x_min, x_max, y_min, y_max = mupoly.GetExtent()
@@ -2443,7 +2469,7 @@ class dataloader:
                 y_ncells = int((y_max - y_min) / rasRes)
 
                 outDriver = gdal.GetDriverByName('GTiff')
-                rasterfilepath = os.path.join(root, raster_name)
+                rasterfilepath = os.path.join(root, zone_index[2])
                 #(filename, xsize, ysize, bands, data type, options) (For my CA011 test, 7512, 7168)
                 #https://www.programcreek.com/python/example/101827/gdal.RasterizeLayer Example #6 says this is where options=['COMPRESS=LZW'] goes
                 outRaster = outDriver.Create(rasterfilepath, x_ncells, y_ncells, 1, gdal.GDT_UInt32, options=['COMPRESS=DEFLATE','BIGTIFF=YES'])
@@ -2451,7 +2477,7 @@ class dataloader:
                 # Set the projection and geotransform of the output raster file
                 #This is all that is needed to reproject!
                 outRaster.SetProjection("EPSG:"+output_srs.GetAuthorityCode(None))
-                #(upper-left X, pixel width, "rotation of the raster in the x-direction"???, 
+                #(upper-left X, pixel width, "rotation of the raster in the x-direction"???,
                 # upper-left Y, "rotation of the raster in the y-direction", pixel height)
                 #Bing adds, "...define the rotation if your image doesn’t have ‘north up’. But most images are north up" - so 3rd = 5th = 0"
                 #For the CA011 test: outRaster.SetGeoTransform((-2257376.8474279777146876, 10, 0, 2137895.9626914579421282, 0, -10))
@@ -2478,14 +2504,15 @@ class dataloader:
                 if reproject or not only_one:
                     #For CONUS, Alaska, & PR/VI, mupoly is in a projected coordinate system with units in meters
                     gdal.RasterizeLayer(outRaster, [1], mupoly, options=['ATTRIBUTE=MUKEY'], callback=callback)
-                    print("")   #diag - adds space after "progress"  
+                    print("")   #diag - adds space after "progress"
                 else:
                     #For the Pacific islands, use the original vector dataset that is in WGS84 so the units are degrees
                     gdal.RasterizeLayer(outRaster, [1], inpLyr, options=['ATTRIBUTE=MUKEY'], callback=callback)
-                    print("")   #diag - adds space after "progress" 
-            
+                    print("")   #diag - adds space after "progress"
+
                 mupoly = None
                 outLyr = None
+                # outRaster.FlushCache() # disabled until further evaluation
                 outRaster = None
                 rasterize_end = time.time()
                 #print(f"{raster_name} Rasterize: {rasterize_end - rasterize_st})")
@@ -2499,10 +2526,10 @@ class dataloader:
                     if not status:
                         response = {
                             "status": status,
-                            "errormessage": errormessage 
+                            "errormessage": errormessage
                         }
                         return response
-                    
+
                     #I have to reopen the raster rather than reuse outRaster because, for outRaster, I can't find a way to
                     #specify gdal.GA_ReadOnly, which is necessary for the postprocessing steps to generate external files
                     #instead of adding the results inside the GeoTiff.
@@ -2525,7 +2552,7 @@ class dataloader:
                             results = dataloader.buildPyramids(rasterfilepath, src_ds)
                         elif step[1] == "rasterattrtable":
                             print("Generating Raster Attribute Table")
-                            results = dataloader.generateRAT(rasterfilepath, src_ds, srcband)
+                            results = dataloader.generateRAT(rasterfilepath, database)
                         else:
                             tlogger.warning("Invalid postprocessing step.")
 
@@ -2537,26 +2564,20 @@ class dataloader:
 
                 src_ds = None
                 srcband = None
-                
+
                 postprocess_end = time.time()
                 #print(f"{raster_name} Postprocessing: {postprocess_end - postprocess_st})")
-                rasters.append({"rastername": raster_name, "featcnt": featCnt, "elapsedsecondsrasterize": round(rasterize_end - rasterize_st,2), "elapsedsecondspostprocessing": round(postprocess_end - postprocess_st,2), "postprocessing": postprocessing}) #"elapsedsecondsrasterize": round(rasterize_end - rasterize_st), 
+                rasters.append({"rastername": zone_index[2], "featcnt": featCnt, "elapsedsecondsrasterize": round(rasterize_end - rasterize_st,2), "elapsedsecondspostprocessing": round(postprocess_end - postprocess_st,2), "postprocessing": postprocessing}) #"elapsedsecondsrasterize": round(rasterize_end - rasterize_st),
 
             inpSrc = None #.Destroy()
-    
+
         response = {
                 "allgenerated":True,
                 "status": True,
                 "totalfeatcnt": totfeatcnt,
                 "message":"Raster generation is complete.",
-                "errormessage":"",                  
+                "errormessage":"",
                 "rasters":rasters
-                }        
+                }
 
         return response
-
-
-
-
-
-

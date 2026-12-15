@@ -1,0 +1,947 @@
+{
+  "type": "CIMLayerDocument",
+  "version": "3.6.0",
+  "build": 59527,
+  "layers": [
+    "CIMPATH=Map/muraster_10m_tif.json"
+  ],
+  "layerDefinitions": [
+    {
+      "type": "CIMRasterLayer",
+      "name": "muraster_10m.tif",
+      "uRI": "CIMPATH=Map/muraster_10m_tif.json",
+      "sourceModifiedTime": {
+        "type": "TimeInstant"
+      },
+      "useSourceMetadata": true,
+      "description": "muraster_10m.tif",
+      "layerElevation": {
+        "type": "CIMLayerElevationSurface",
+        "elevationSurfaceLayerURI": "CIMPATH=Map/3299aae531314909bf38f3c8e1065edd.json"
+      },
+      "expanded": true,
+      "layerType": "Operational",
+      "showLegends": true,
+      "visibility": true,
+      "displayCacheType": "Permanent",
+      "maxDisplayCacheAge": 5,
+      "showPopups": true,
+      "serviceLayerID": -1,
+      "refreshRate": -1,
+      "refreshRateUnit": "esriTimeUnitsSeconds",
+      "blendingMode": "Alpha",
+      "allowDrapingOnIntegratedMesh": true,
+      "dataConnection": {
+        "type": "CIMStandardDataConnection",
+        "workspaceConnectionString": "DATABASE=..\\..\\.",
+        "workspaceFactory": "Raster",
+        "dataset": "muraster_10m.tif",
+        "datasetType": "esriDTAny"
+      },
+      "colorizer": {
+        "type": "CIMRasterUniqueValueColorizer",
+        "resamplingType": "NearestNeighbor",
+        "noDataColor": {
+          "type": "CIMRGBColor",
+          "values": [
+            255,
+            255,
+            255,
+            0
+          ]
+        },
+        "defaultColor": {
+          "type": "CIMLABColor",
+          "values": [
+            76.85,
+            0,
+            0,
+            100
+          ]
+        },
+        "fieldName": "main.%RATING_TABLE_ALIAS%.%RATING_COLUMN%",
+        "groups": [
+          {
+            "type": "CIMRasterUniqueValueGroup",
+            "classes": [
+              {
+                "type": "CIMRasterUniqueValueClass",
+                "values": [
+                  "Coarse-loamy, siliceous, active, acid, thermic Typic Fluvaquents"
+                ],
+                "label": "Coarse-loamy, siliceous, active, acid, thermic Typic Fluvaquents",
+                "color": {
+                  "type": "CIMHSVColor",
+                  "values": [
+                    177.83,
+                    15.35,
+                    80.14,
+                    100
+                  ]
+                },
+                "editable": true,
+                "visible": true
+              },
+              {
+                "type": "CIMRasterUniqueValueClass",
+                "values": [
+                  "Coarse-loamy, siliceous, semiactive, thermic Aquic Paleudults"
+                ],
+                "label": "Coarse-loamy, siliceous, semiactive, thermic Aquic Paleudults",
+                "color": {
+                  "type": "CIMHSVColor",
+                  "values": [
+                    295.88,
+                    28.03,
+                    81.74,
+                    100
+                  ]
+                },
+                "editable": true,
+                "visible": true
+              },
+              {
+                "type": "CIMRasterUniqueValueClass",
+                "values": [
+                  "Coarse-loamy, siliceous, semiactive, thermic Typic Paleudults"
+                ],
+                "label": "Coarse-loamy, siliceous, semiactive, thermic Typic Paleudults",
+                "color": {
+                  "type": "CIMHSVColor",
+                  "values": [
+                    9.77,
+                    29.19,
+                    75.71,
+                    100
+                  ]
+                },
+                "editable": true,
+                "visible": true
+              },
+              {
+                "type": "CIMRasterUniqueValueClass",
+                "values": [
+                  "Coarse-loamy, siliceous, subactive, thermic Rhodic Paleudults"
+                ],
+                "label": "Coarse-loamy, siliceous, subactive, thermic Rhodic Paleudults",
+                "color": {
+                  "type": "CIMHSVColor",
+                  "values": [
+                    59.95,
+                    28.07,
+                    81.13,
+                    100
+                  ]
+                },
+                "editable": true,
+                "visible": true
+              },
+              {
+                "type": "CIMRasterUniqueValueClass",
+                "values": [
+                  "Coarse-loamy, siliceous, subactive, thermic Typic Paleudults"
+                ],
+                "label": "Coarse-loamy, siliceous, subactive, thermic Typic Paleudults",
+                "color": {
+                  "type": "CIMHSVColor",
+                  "values": [
+                    225.34,
+                    24.65,
+                    75.62,
+                    100
+                  ]
+                },
+                "editable": true,
+                "visible": true
+              },
+              {
+                "type": "CIMRasterUniqueValueClass",
+                "values": [
+                  "Fine, kaolinitic, thermic Typic Kandiudults"
+                ],
+                "label": "Fine, kaolinitic, thermic Typic Kandiudults",
+                "color": {
+                  "type": "CIMHSVColor",
+                  "values": [
+                    136.96,
+                    28.69,
+                    78.1,
+                    100
+                  ]
+                },
+                "editable": true,
+                "visible": true
+              },
+              {
+                "type": "CIMRasterUniqueValueClass",
+                "values": [
+                  "Fine, kaolinitic, thermic Typic Paleaquults"
+                ],
+                "label": "Fine, kaolinitic, thermic Typic Paleaquults",
+                "color": {
+                  "type": "CIMHSVColor",
+                  "values": [
+                    328.53,
+                    21.04,
+                    83.93,
+                    100
+                  ]
+                },
+                "editable": true,
+                "visible": true
+              },
+              {
+                "type": "CIMRasterUniqueValueClass",
+                "values": [
+                  "Fine, mixed, active, acid, thermic Typic Epiaquepts"
+                ],
+                "label": "Fine, mixed, active, acid, thermic Typic Epiaquepts",
+                "color": {
+                  "type": "CIMHSVColor",
+                  "values": [
+                    32.99,
+                    15.01,
+                    75.48,
+                    100
+                  ]
+                },
+                "editable": true,
+                "visible": true
+              },
+              {
+                "type": "CIMRasterUniqueValueClass",
+                "values": [
+                  "Fine, mixed, active, thermic Ultic Hapludalfs"
+                ],
+                "label": "Fine, mixed, active, thermic Ultic Hapludalfs",
+                "color": {
+                  "type": "CIMHSVColor",
+                  "values": [
+                    266.62,
+                    21.39,
+                    81.86,
+                    100
+                  ]
+                },
+                "editable": true,
+                "visible": true
+              },
+              {
+                "type": "CIMRasterUniqueValueClass",
+                "values": [
+                  "Fine, mixed, semiactive, thermic Typic Endoaquults"
+                ],
+                "label": "Fine, mixed, semiactive, thermic Typic Endoaquults",
+                "color": {
+                  "type": "CIMHSVColor",
+                  "values": [
+                    216.37,
+                    16.6,
+                    83.24,
+                    100
+                  ]
+                },
+                "editable": true,
+                "visible": true
+              },
+              {
+                "type": "CIMRasterUniqueValueClass",
+                "values": [
+                  "Fine, mixed, semiactive, thermic Typic Hapludults"
+                ],
+                "label": "Fine, mixed, semiactive, thermic Typic Hapludults",
+                "color": {
+                  "type": "CIMHSVColor",
+                  "values": [
+                    109.13,
+                    29.28,
+                    84.16,
+                    100
+                  ]
+                },
+                "editable": true,
+                "visible": true
+              },
+              {
+                "type": "CIMRasterUniqueValueClass",
+                "values": [
+                  "Fine, mixed, semiactive, thermic Typic Paleudults"
+                ],
+                "label": "Fine, mixed, semiactive, thermic Typic Paleudults",
+                "color": {
+                  "type": "CIMHSVColor",
+                  "values": [
+                    240.47,
+                    26.6,
+                    79.89,
+                    100
+                  ]
+                },
+                "editable": true,
+                "visible": true
+              },
+              {
+                "type": "CIMRasterUniqueValueClass",
+                "values": [
+                  "Fine-loamy, kaolinitic, thermic Typic Kandiudults"
+                ],
+                "label": "Fine-loamy, kaolinitic, thermic Typic Kandiudults",
+                "color": {
+                  "type": "CIMHSVColor",
+                  "values": [
+                    73.1,
+                    20.21,
+                    75.71,
+                    100
+                  ]
+                },
+                "editable": true,
+                "visible": true
+              },
+              {
+                "type": "CIMRasterUniqueValueClass",
+                "values": [
+                  "Fine-loamy, mixed, semiactive, thermic Aquic Hapludults"
+                ],
+                "label": "Fine-loamy, mixed, semiactive, thermic Aquic Hapludults",
+                "color": {
+                  "type": "CIMHSVColor",
+                  "values": [
+                    333.47,
+                    29.09,
+                    75.46,
+                    100
+                  ]
+                },
+                "editable": true,
+                "visible": true
+              },
+              {
+                "type": "CIMRasterUniqueValueClass",
+                "values": [
+                  "Fine-loamy, mixed, semiactive, thermic Typic Hapludults"
+                ],
+                "label": "Fine-loamy, mixed, semiactive, thermic Typic Hapludults",
+                "color": {
+                  "type": "CIMHSVColor",
+                  "values": [
+                    36.47,
+                    24.51,
+                    84.76,
+                    100
+                  ]
+                },
+                "editable": true,
+                "visible": true
+              },
+              {
+                "type": "CIMRasterUniqueValueClass",
+                "values": [
+                  "Fine-loamy, mixed, thermic Fluventic Dystrochrepts"
+                ],
+                "label": "Fine-loamy, mixed, thermic Fluventic Dystrochrepts",
+                "color": {
+                  "type": "CIMHSVColor",
+                  "values": [
+                    159.66,
+                    27.35,
+                    75.53,
+                    100
+                  ]
+                },
+                "editable": true,
+                "visible": true
+              },
+              {
+                "type": "CIMRasterUniqueValueClass",
+                "values": [
+                  "Fine-loamy, siliceous, active, thermic Aquic Paleudalfs"
+                ],
+                "label": "Fine-loamy, siliceous, active, thermic Aquic Paleudalfs",
+                "color": {
+                  "type": "CIMHSVColor",
+                  "values": [
+                    133.31,
+                    17.15,
+                    82.71,
+                    100
+                  ]
+                },
+                "editable": true,
+                "visible": true
+              },
+              {
+                "type": "CIMRasterUniqueValueClass",
+                "values": [
+                  "Fine-loamy, siliceous, active, thermic Typic Endoaquults"
+                ],
+                "label": "Fine-loamy, siliceous, active, thermic Typic Endoaquults",
+                "color": {
+                  "type": "CIMHSVColor",
+                  "values": [
+                    359.06,
+                    16.41,
+                    81.56,
+                    100
+                  ]
+                },
+                "editable": true,
+                "visible": true
+              },
+              {
+                "type": "CIMRasterUniqueValueClass",
+                "values": [
+                  "Fine-loamy, siliceous, semiactive, thermic Typic Paleaquults"
+                ],
+                "label": "Fine-loamy, siliceous, semiactive, thermic Typic Paleaquults",
+                "color": {
+                  "type": "CIMHSVColor",
+                  "values": [
+                    85.51,
+                    26.25,
+                    82.33,
+                    100
+                  ]
+                },
+                "editable": true,
+                "visible": true
+              },
+              {
+                "type": "CIMRasterUniqueValueClass",
+                "values": [
+                  "Fine-loamy, siliceous, semiactive, thermic Typic Paleudults"
+                ],
+                "label": "Fine-loamy, siliceous, semiactive, thermic Typic Paleudults",
+                "color": {
+                  "type": "CIMHSVColor",
+                  "values": [
+                    197.98,
+                    25.16,
+                    75.7,
+                    100
+                  ]
+                },
+                "editable": true,
+                "visible": true
+              },
+              {
+                "type": "CIMRasterUniqueValueClass",
+                "values": [
+                  "Fine-loamy, siliceous, subactive, thermic Rhodic Paleudults"
+                ],
+                "label": "Fine-loamy, siliceous, subactive, thermic Rhodic Paleudults",
+                "color": {
+                  "type": "CIMHSVColor",
+                  "values": [
+                    351.28,
+                    25.67,
+                    83.05,
+                    100
+                  ]
+                },
+                "editable": true,
+                "visible": true
+              },
+              {
+                "type": "CIMRasterUniqueValueClass",
+                "values": [
+                  "Fine-loamy, siliceous, subactive, thermic Typic Hapludults"
+                ],
+                "label": "Fine-loamy, siliceous, subactive, thermic Typic Hapludults",
+                "color": {
+                  "type": "CIMHSVColor",
+                  "values": [
+                    266.34,
+                    29.67,
+                    81.15,
+                    100
+                  ]
+                },
+                "editable": true,
+                "visible": true
+              },
+              {
+                "type": "CIMRasterUniqueValueClass",
+                "values": [
+                  "Fine-loamy, siliceous, subactive, thermic Typic Paleudults"
+                ],
+                "label": "Fine-loamy, siliceous, subactive, thermic Typic Paleudults",
+                "color": {
+                  "type": "CIMHSVColor",
+                  "values": [
+                    318.86,
+                    26.73,
+                    84.88,
+                    100
+                  ]
+                },
+                "editable": true,
+                "visible": true
+              },
+              {
+                "type": "CIMRasterUniqueValueClass",
+                "values": [
+                  "Fine-silty, carbonatic, thermic Rendollic Eutrudepts"
+                ],
+                "label": "Fine-silty, carbonatic, thermic Rendollic Eutrudepts",
+                "color": {
+                  "type": "CIMHSVColor",
+                  "values": [
+                    249.5,
+                    15.13,
+                    78.75,
+                    100
+                  ]
+                },
+                "editable": true,
+                "visible": true
+              },
+              {
+                "type": "CIMRasterUniqueValueClass",
+                "values": [
+                  "Loamy, kaolinitic, thermic Arenic Kandiudults"
+                ],
+                "label": "Loamy, kaolinitic, thermic Arenic Kandiudults",
+                "color": {
+                  "type": "CIMHSVColor",
+                  "values": [
+                    297.08,
+                    21.51,
+                    84.2,
+                    100
+                  ]
+                },
+                "editable": true,
+                "visible": true
+              },
+              {
+                "type": "CIMRasterUniqueValueClass",
+                "values": [
+                  "Loamy, siliceous, active, thermic Arenic Paleudults"
+                ],
+                "label": "Loamy, siliceous, active, thermic Arenic Paleudults",
+                "color": {
+                  "type": "CIMHSVColor",
+                  "values": [
+                    81.97,
+                    19.76,
+                    84.67,
+                    100
+                  ]
+                },
+                "editable": true,
+                "visible": true
+              },
+              {
+                "type": "CIMRasterUniqueValueClass",
+                "values": [
+                  "Loamy, siliceous, semiactive, thermic Grossarenic Paleudults"
+                ],
+                "label": "Loamy, siliceous, semiactive, thermic Grossarenic Paleudults",
+                "color": {
+                  "type": "CIMHSVColor",
+                  "values": [
+                    208.77,
+                    29.57,
+                    77.4,
+                    100
+                  ]
+                },
+                "editable": true,
+                "visible": true
+              },
+              {
+                "type": "CIMRasterUniqueValueClass",
+                "values": [
+                  "Loamy-skeletal, siliceous, semiactive, thermic Typic Hapludults"
+                ],
+                "label": "Loamy-skeletal, siliceous, semiactive, thermic Typic Hapludults",
+                "color": {
+                  "type": "CIMHSVColor",
+                  "values": [
+                    18.29,
+                    26.46,
+                    84.73,
+                    100
+                  ]
+                },
+                "editable": true,
+                "visible": true
+              },
+              {
+                "type": "CIMRasterUniqueValueClass",
+                "values": [
+                  "Sandy, siliceous, thermic Typic Udifluvents"
+                ],
+                "label": "Sandy, siliceous, thermic Typic Udifluvents",
+                "color": {
+                  "type": "CIMHSVColor",
+                  "values": [
+                    31.82,
+                    29.24,
+                    75.16,
+                    100
+                  ]
+                },
+                "editable": true,
+                "visible": true
+              },
+              {
+                "type": "CIMRasterUniqueValueClass",
+                "values": [
+                  "Siliceous, thermic Typic Psammaquents"
+                ],
+                "label": "Siliceous, thermic Typic Psammaquents",
+                "color": {
+                  "type": "CIMHSVColor",
+                  "values": [
+                    309.49,
+                    19.87,
+                    77.67,
+                    100
+                  ]
+                },
+                "editable": true,
+                "visible": true
+              },
+              {
+                "type": "CIMRasterUniqueValueClass",
+                "values": [
+                  "Thermic, coated Typic Quartzipsamments"
+                ],
+                "label": "Thermic, coated Typic Quartzipsamments",
+                "color": {
+                  "type": "CIMHSVColor",
+                  "values": [
+                    46.74,
+                    29.47,
+                    81.88,
+                    100
+                  ]
+                },
+                "editable": true,
+                "visible": true
+              },
+              {
+                "type": "CIMRasterUniqueValueClass",
+                "values": [
+                  "Udepts"
+                ],
+                "label": "Udepts",
+                "color": {
+                  "type": "CIMHSVColor",
+                  "values": [
+                    109.75,
+                    22.81,
+                    81.34,
+                    100
+                  ]
+                },
+                "editable": true,
+                "visible": true
+              },
+              {
+                "type": "CIMRasterUniqueValueClass",
+                "values": [
+                  "Very-fine, smectitic, thermic Aquic Dystruderts"
+                ],
+                "label": "Very-fine, smectitic, thermic Aquic Dystruderts",
+                "color": {
+                  "type": "CIMHSVColor",
+                  "values": [
+                    295.26,
+                    16.54,
+                    83.81,
+                    100
+                  ]
+                },
+                "editable": true,
+                "visible": true
+              }
+            ],
+            "heading": "main.%RATING_TABLE_ALIAS%.%RATING_COLUMN%"
+          }
+        ],
+        "colorRamp": {
+          "type": "CIMRandomHSVColorRamp",
+          "colorSpace": {
+            "type": "CIMICCColorSpace",
+            "url": "Default RGB"
+          },
+          "maxH": 360,
+          "minS": 15,
+          "maxS": 30,
+          "minV": 75,
+          "maxV": 85,
+          "minAlpha": 100,
+          "maxAlpha": 100
+        },
+        "defaultLabel": "<all other values>",
+        "isDefaultColorVisible": true
+      },
+      "attributeTable": {
+        "type": "CIMRasterTable",
+        "displayField": "muraster_10m.tif.vat.VALUE",
+        "editable": true,
+        "fieldDescriptions": [
+          {
+            "type": "CIMFieldDescription",
+            "alias": "OID",
+            "fieldName": "muraster_10m.tif.vat.OID",
+            "numberFormat": {
+              "type": "CIMNumericFormat",
+              "alignmentOption": "esriAlignRight",
+              "alignmentWidth": 0,
+              "roundingOption": "esriRoundNumberOfDecimals",
+              "roundingValue": 0
+            },
+            "readOnly": true,
+            "visible": true,
+            "searchMode": "Exact"
+          },
+          {
+            "type": "CIMFieldDescription",
+            "alias": "VALUE",
+            "fieldName": "muraster_10m.tif.vat.VALUE",
+            "numberFormat": {
+              "type": "CIMNumericFormat",
+              "alignmentOption": "esriAlignRight",
+              "alignmentWidth": 0,
+              "roundingOption": "esriRoundNumberOfDecimals",
+              "roundingValue": 0
+            },
+            "readOnly": true,
+            "visible": true,
+            "searchMode": "Exact"
+          },
+          {
+            "type": "CIMFieldDescription",
+            "alias": "MUKEY",
+            "fieldName": "muraster_10m.tif.vat.MUKEY",
+            "numberFormat": {
+              "type": "CIMNumericFormat",
+              "alignmentOption": "esriAlignRight",
+              "alignmentWidth": 0,
+              "roundingOption": "esriRoundNumberOfDecimals",
+              "roundingValue": 0
+            },
+            "visible": true,
+            "searchMode": "Exact"
+          },
+          {
+            "type": "CIMFieldDescription",
+            "alias": "areasymbol",
+            "fieldName": "main.%RATING_TABLE_ALIAS%.areasymbol",
+            "visible": true,
+            "searchMode": "Exact"
+          },
+          {
+            "type": "CIMFieldDescription",
+            "alias": "areaname",
+            "fieldName": "main.%RATING_TABLE_ALIAS%.areaname",
+            "visible": true,
+            "searchMode": "Exact"
+          },
+          {
+            "type": "CIMFieldDescription",
+            "alias": "mukey",
+            "fieldName": "main.%RATING_TABLE_ALIAS%.mukey",
+            "numberFormat": {
+              "type": "CIMNumericFormat",
+              "alignmentOption": "esriAlignRight",
+              "alignmentWidth": 0,
+              "roundingOption": "esriRoundNumberOfDecimals",
+              "roundingValue": 0
+            },
+            "readOnly": true,
+            "visible": true,
+            "searchMode": "Exact"
+          },
+          {
+            "type": "CIMFieldDescription",
+            "alias": "musym",
+            "fieldName": "main.%RATING_TABLE_ALIAS%.musym",
+            "visible": true,
+            "searchMode": "Exact"
+          },
+          {
+            "type": "CIMFieldDescription",
+            "alias": "muname",
+            "fieldName": "main.%RATING_TABLE_ALIAS%.muname",
+            "visible": true,
+            "searchMode": "Exact"
+          },
+          {
+            "type": "CIMFieldDescription",
+            "alias": "%RATING_COLUMN%",
+            "fieldName": "main.%RATING_TABLE_ALIAS%.%RATING_COLUMN%",
+            "visible": true,
+            "searchMode": "Exact"
+          },
+          {
+            "type": "CIMFieldDescription",
+            "alias": "%PCTMU_COLUMN%",
+            "fieldName": "main.%RATING_TABLE_ALIAS%.%PCTMU_COLUMN%",
+            "numberFormat": {
+              "type": "CIMNumericFormat",
+              "alignmentOption": "esriAlignRight",
+              "alignmentWidth": 0,
+              "roundingOption": "esriRoundNumberOfDecimals",
+              "roundingValue": 0
+            },
+            "visible": true,
+            "searchMode": "Exact"
+          }
+        ],
+        "joins": {
+          "type": "CIMRelQueryTableDataConnection",
+          "sourceTable": {
+            "type": "CIMStandardDataConnection",
+            "workspaceConnectionString": "DATABASE=..\\..\\.",
+            "workspaceFactory": "Shapefile",
+            "dataset": "muraster_10m.tif.vat",
+            "datasetType": "esriDTTable"
+          },
+          "destinationTable": {
+            "type": "CIMSqlQueryDataConnection",
+            "workspaceConnectionString": "AUTHENTICATION_MODE=OSA;DATABASE=..\\..\\%DATABASE_NAME%",
+            "workspaceFactory": "Sql",
+            "dataset": "main.%RATING_TABLE_ALIAS%",
+            "datasetType": "esriDTTable",
+            "sqlQuery": "select areasymbol,areaname,mukey,musym,muname,%RATING_COLUMN%,%PCTMU_COLUMN% from main.%RATING_TABLE%",
+            "oIDFields": "mukey",
+            "geometryType": "esriGeometryNull",
+            "queryFields": [
+              {
+                "name": "areasymbol",
+                "type": "esriFieldTypeString",
+                "isNullable": true,
+                "length": 2147483647,
+                "precision": 0,
+                "scale": 0,
+                "dbmsType": 13
+              },
+              {
+                "name": "areaname",
+                "type": "esriFieldTypeString",
+                "isNullable": true,
+                "length": 2147483647,
+                "precision": 0,
+                "scale": 0,
+                "dbmsType": 13
+              },
+              {
+                "name": "mukey",
+                "type": "esriFieldTypeInteger",
+                "isNullable": false,
+                "length": 4,
+                "precision": 0,
+                "scale": 0,
+                "required": true,
+                "editable": false,
+                "dbmsType": 11
+              },
+              {
+                "name": "musym",
+                "type": "esriFieldTypeString",
+                "isNullable": true,
+                "length": 2147483647,
+                "precision": 0,
+                "scale": 0,
+                "dbmsType": 13
+              },
+              {
+                "name": "muname",
+                "type": "esriFieldTypeString",
+                "isNullable": true,
+                "length": 2147483647,
+                "precision": 0,
+                "scale": 0,
+                "dbmsType": 13
+              },
+              {
+                "name": "%RATING_COLUMN%",
+                "type": "esriFieldTypeString",
+                "isNullable": true,
+                "length": 2147483647,
+                "precision": 0,
+                "scale": 0,
+                "dbmsType": 13
+              },
+              {
+                "name": "%PCTMU_COLUMN%",
+                "type": "esriFieldTypeInteger",
+                "isNullable": true,
+                "length": 4,
+                "precision": 0,
+                "scale": 0,
+                "dbmsType": 11
+              }
+            ],
+            "isTableBased": true,
+            "mappedOIDFieldLength": "OID32Bit"
+          },
+          "primaryKey": "mukey",
+          "foreignKey": "MUKEY",
+          "name": "GPAddJoin",
+          "cardinality": "esriRelCardinalityOneToMany",
+          "joinType": "esriLeftOuterJoin",
+          "joinForward": false
+        }
+      }
+    }
+  ],
+  "rGBColorProfile": "sRGB IEC61966-2.1",
+  "cMYKColorProfile": "U.S. Web Coated (SWOP) v2",
+  "elevationSurfaceLayerDefinitions": [
+    {
+      "type": "CIMElevationSurfaceLayer",
+      "name": "Ground",
+      "uRI": "CIMPATH=Map/3299aae531314909bf38f3c8e1065edd.json",
+      "sourceModifiedTime": {
+        "type": "TimeInstant"
+      },
+      "useSourceMetadata": true,
+      "description": "Ground",
+      "expanded": true,
+      "layer3DProperties": {
+        "type": "CIM3DLayerProperties",
+        "castShadows": true,
+        "isLayerLit": true,
+        "layerFaceCulling": "None",
+        "preloadTextureCutoffHigh": 0.3,
+        "preloadTextureCutoffLow": 0.6,
+        "textureCutoffHigh": 0.3,
+        "textureCutoffLow": 0.6,
+        "useCompressedTextures": true,
+        "verticalExaggeration": 1,
+        "exaggerationMode": "ScaleZ",
+        "lighting": "OneSideDataNormal",
+        "optimizeMarkerTransparency": true
+      },
+      "layerType": "Operational",
+      "showLegends": false,
+      "visibility": true,
+      "displayCacheType": "Permanent",
+      "maxDisplayCacheAge": 5,
+      "showPopups": true,
+      "serviceLayerID": -1,
+      "refreshRate": -1,
+      "refreshRateUnit": "esriTimeUnitsSeconds",
+      "blendingMode": "Alpha",
+      "allowDrapingOnIntegratedMesh": true,
+      "elevationMode": "BaseGlobeSurface",
+      "verticalExaggeration": 1,
+      "color": {
+        "type": "CIMRGBColor",
+        "values": [
+          255,
+          255,
+          255,
+          100
+        ]
+      },
+      "surfaceTINShadingMode": "Smooth"
+    }
+  ]
+}
