@@ -6,11 +6,11 @@ import os
 import subprocess
 import sys
 
-REQUIRED_PYTHON_VERSION = (3, 10, 2)
+REQUIRED_PYTHON_VERSION = (3, 12, 16)
 REQUIRED_PYTHON_VERSION_TEXT = ".".join(map(str, REQUIRED_PYTHON_VERSION))
 # Set on a relaunched copy so it can't relaunch again in a loop.
 RELAUNCH_FLAG = "SSURGO_PORTAL_RELAUNCHED"
-PYTHON_DOWNLOAD_URL = "https://www.python.org/downloads/release/python-3102/"
+PYTHON_DOWNLOAD_URL = "https://www.python.org/downloads/release/python-31216/"
 
 try:
     import winreg
@@ -31,14 +31,14 @@ def _isRequiredPython(pythonExe):
 
 
 def _pythonFromLauncher():
-    """Ask the Windows Python launcher for Python 3.10.2, or return None."""
+    """Ask the Windows Python launcher for Python 3.12.16, or return None."""
     systemRoot = os.environ.get("SystemRoot", r"C:\Windows")
     launcher = os.path.join(systemRoot, "py.exe")
     if not os.path.isfile(launcher):
         return None
     try:
         result = subprocess.run(
-            [launcher, "-3.10", "-c", "import sys; print(sys.executable)"],
+            [launcher, "-3.12", "-c", "import sys; print(sys.executable)"],
             capture_output=True, text=True, timeout=30
         )
     except (OSError, subprocess.SubprocessError):
@@ -48,12 +48,12 @@ def _pythonFromLauncher():
 
 
 def _pythonFromRegistry():
-    """Read the Python 3.10 install folder and require version 3.10.2."""
+    """Read the Python 3.12 install folder and require version 3.12.16."""
     if winreg is None:
         return None
     for hive in (winreg.HKEY_CURRENT_USER, winreg.HKEY_LOCAL_MACHINE):
         try:
-            with winreg.OpenKey(hive, r"SOFTWARE\Python\PythonCore\3.10\InstallPath") as key:
+            with winreg.OpenKey(hive, r"SOFTWARE\Python\PythonCore\3.12\InstallPath") as key:
                 installPath = winreg.QueryValue(key, None)
         except OSError:
             continue
@@ -64,16 +64,16 @@ def _pythonFromRegistry():
 
 
 def _pythonFromDefaultFolder():
-    """Look in the default per-user Python 3.10 folder and require version 3.10.2."""
+    """Look in the default per-user Python 3.12 folder and require version 3.12.16."""
     localAppData = os.environ.get("LOCALAPPDATA")
     if not localAppData:
         return None
-    path = os.path.join(localAppData, "Programs", "Python", "Python310", "python.exe")
+    path = os.path.join(localAppData, "Programs", "Python", "Python312", "python.exe")
     return path if os.path.isfile(path) and _isRequiredPython(path) else None
 
 
 def findSupportedPython():
-    """Return the path to Python 3.10.2, or None."""
+    """Return the path to Python 3.12.16, or None."""
     for finder in (_pythonFromLauncher, _pythonFromRegistry, _pythonFromDefaultFolder):
         path = finder()
         if path:
@@ -115,7 +115,7 @@ def ensureSupportedPython(argv):
             sys.exit(exitCode)
     currentVersion = ".".join(map(str, version))
     print(f"SSURGO Portal requires Python {REQUIRED_PYTHON_VERSION_TEXT}, but this is Python {currentVersion}.")
-    print(f"Install Python 3.10.2 from {PYTHON_DOWNLOAD_URL}, then start SSURGO Portal again.")
+    print(f"Install Python 3.12.16 from {PYTHON_DOWNLOAD_URL}, then start SSURGO Portal again.")
     input("Press Enter to close.")
     sys.exit(1)
 

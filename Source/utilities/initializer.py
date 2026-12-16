@@ -4,6 +4,7 @@ from os import path, remove, environ
 import platform
 import shutil
 import sys
+import tempfile
 import traceback
 import zipfile
 
@@ -19,7 +20,12 @@ from template_logger import tlogger
 def askToProceed():
     # Let user know they've a choice.
     # Returns False if quitting, True if proceeding.
-    print('''
+    if hasBundledWheelhouse():
+        print('''
+The Python library needs to be initialized from the bundled wheelhouse
+(this is normally a one-time operation). No Internet connection is required.''')
+    else:
+        print('''
 The Python library needs to be initialized (this is normally a one-time
 operation). You must be connected to the Internet for this operation to
 succeed.''')
@@ -54,6 +60,49 @@ def getPythonVersion():
         return(pythonVersion, False)
     else:
         return (pythonVersion, f'Invalid Python version found: {sys.version}')
+
+def hasBundledWheelhouse():
+    if not config.isPyzFile:
+        return False
+    try:
+        with zipfile.ZipFile(sys.argv[0]) as archive:
+            return "wheelhouse/requirements.txt" in archive.namelist()
+    except (OSError, zipfile.BadZipFile):
+        return False
+
+def installLibrariesFromWheelhouse(showVerboseMessage):
+    archive_path = sys.argv[0]
+    with zipfile.ZipFile(archive_path) as archive:
+        members = archive.namelist()
+        wheel_members = [
+            member for member in members
+            if member.startswith("wheelhouse/") and member.lower().endswith(".whl")
+        ]
+        requirements_member = "wheelhouse/requirements.txt"
+        if not wheel_members or requirements_member not in members:
+            return False, "The bundled Python wheelhouse is incomplete."
+
+        with tempfile.TemporaryDirectory(prefix="ssurgo-wheelhouse-") as wheelhouse:
+            for member in wheel_members:
+                destination = path.join(wheelhouse, path.basename(member))
+                with archive.open(member) as source, open(destination, "wb") as target:
+                    shutil.copyfileobj(source, target)
+            requirements_path = path.join(wheelhouse, "requirements.txt")
+            with archive.open(requirements_member) as source, open(requirements_path, "wb") as target:
+                shutil.copyfileobj(source, target)
+
+            cmd = [
+                sys.executable, "-m", "pip", "install", "--no-index",
+                "--find-links", wheelhouse, "-r", requirements_path,
+            ]
+            start_message = "Installing Python libraries from the bundled wheelhouse"
+            tlogger.info(start_message)
+            if showVerboseMessage:
+                print(start_message)
+            status, child_message = RunChild.runSub(cmd, showVerboseMessage)
+            if status:
+                return True, "Libraries installed from the bundled wheelhouse"
+            return False, "Failure installing libraries from the bundled wheelhouse" + child_message
 
 def installGdalWindows(showVerboseMessage: bool, versionString: str):
 
@@ -331,37 +380,32 @@ def performInitialization(showVerboseMessage: bool):
         input("The executing version of Python {} is not currently supported by SSURGO Portal. The supported versions are between {} and {}. Press Enter to continue."
                 .format(versionString, config.get("supportedPythonVersions")[0], config.get("supportedPythonVersions")[-1]))
         return (False, versionErrorMessage)
-    # Install GDAL wheel if needed
-    # Usage: (status, message) = installGdal(True/False)
-
-    # If import works then we do not need to install the GDAL wheel.
-    try:
-        from osgeo import ogr, osr, gdal
-        status = True
-    except:
-    # GDAL not installed.
-        if(config.osType == "Windows"):
-        # Initialize GDAL library from the stored wheel for Windows.
-            (status, message) = installGdalWindows(showVerboseMessage, versionString)
-
-        elif(config.osType == "Linux"):
-        #Initialize GDAL Library for Ubuntu
-            if(distro == "ubuntu"):
-                (status, message) = installGdalUbuntu(showVerboseMessage)
-            else:
-                status = True
-                message = """Your Linux Distribution: {}, is not supported to automatically install GDAL. In order for SSURGO Portal to run properly, you must
-                install this library independently. All other libraries will be installed. Press Enter to continue.""".format(distro)
-                tlogger.warning(message)
-                input(message)
-        else:
-            return(False, "You are running an unsupported operating system.")
-    # Initialize libraries from Internet
-    if status:
-        (status, message2) = installLibrariesViaInternet(showVerboseMessage)
+    if hasBundledWheelhouse():
+        status, message = installLibrariesFromWheelhouse(showVerboseMessage)
+    else:
+        # Install GDAL wheel if needed. If import works then no installation is needed.
         try:
-            message = message + '\n' + message2
-        except NameError:
-            message = message2
+            from osgeo import ogr, osr, gdal
+            status = True
+        except:
+            if config.osType == "Windows":
+                (status, message) = installGdalWindows(showVerboseMessage, versionString)
+            elif config.osType == "Linux":
+                if distro == "ubuntu":
+                    (status, message) = installGdalUbuntu(showVerboseMessage)
+                else:
+                    status = True
+                    message = """Your Linux Distribution: {}, is not supported to automatically install GDAL. In order for SSURGO Portal to run properly, you must
+                    install this library independently. All other libraries will be installed. Press Enter to continue.""".format(distro)
+                    tlogger.warning(message)
+                    input(message)
+            else:
+                return(False, "You are running an unsupported operating system.")
+        if status:
+            status, message2 = installLibrariesViaInternet(showVerboseMessage)
+            try:
+                message = message + '\n' + message2
+            except NameError:
+                message = message2
 
     return notifyCompletion(status, message, showVerboseMessage)
