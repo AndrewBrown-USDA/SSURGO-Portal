@@ -241,7 +241,7 @@ requires-dist = [
     { name = "dbf" },
     { name = "gdal", url = "https://github.com/cgohlke/geospatial-wheels/releases/download/v2026.11.14/gdal-3.13.3-cp312-cp312-win_amd64.whl" },
     { name = "jsonschema" },
-    { name = "numpy", specifier = "==1.26.4" },
+    { name = "numpy" },
     { name = "openpyxl" },
     { name = "pandas" },
     { name = "psutil" },

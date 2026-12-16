@@ -1,0 +1,22 @@
+[project]
+name = "ssurgo-uv-runtime-py314"
+version = "0.1.0"
+description = "Windows x64 CPython 3.14 runtime dependency resolution candidate for SSURGO Portal"
+requires-python = "==3.14.7"
+dependencies = [
+    "bottle==0.12.19",
+    "jsonschema",
+    "requests",
+    "dbf",
+    "numpy",
+    "psutil",
+    "pandas",
+    "openpyxl",
+    "GDAL @ https://github.com/cgohlke/geospatial-wheels/releases/download/v2026.11.14/gdal-3.13.3-cp314-cp314-win_amd64.whl",
+]
+
+[tool.uv]
+package = false
+environments = [
+    "sys_platform == 'win32' and platform_machine == 'AMD64'",
+]
