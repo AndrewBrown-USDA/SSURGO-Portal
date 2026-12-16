@@ -35,6 +35,7 @@ class EntrypointSmokeTests(unittest.TestCase):
                 patch("builtins.__import__", side_effect=tracked_import),
                 patch.object(sys, "argv", [str(ENTRYPOINT), *arguments]),
                 patch.object(sys, "version_info", (3, 12, 16)),
+                patch.object(sys, "path", [str(ENTRYPOINT.parent), *sys.path]),
                 contextlib.redirect_stdout(output),
             ):
                 try:
