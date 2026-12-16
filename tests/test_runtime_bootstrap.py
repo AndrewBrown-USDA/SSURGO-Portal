@@ -33,13 +33,15 @@ class RuntimeBootstrapTests(unittest.TestCase):
         self.target_python.parent.mkdir(parents=True, exist_ok=True)
 
     def make_target_interpreter(self):
-        try:
-            os.link(sys.executable, self.target_python)
-        except OSError:
-            try:
-                os.symlink(sys.executable, self.target_python)
-            except OSError:
-                shutil.copy2(sys.executable, self.target_python)
+        shutil.copytree(
+            sys.base_prefix,
+            self.runtime_directory,
+            dirs_exist_ok=True,
+        )
+        self.assertTrue(
+            self.target_python.is_file(),
+            f"base Python installation has no target interpreter at {self.target_python}",
+        )
 
     def make_zipapp(self, app_code):
         with zipfile.ZipFile(self.pyz_path, "w") as archive:
