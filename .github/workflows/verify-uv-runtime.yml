@@ -17,17 +17,15 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: Check out source
-        uses: actions/checkout@v4
-
-      - name: Set up Python 3.12.16
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.12.16'
+        uses: actions/checkout@v7
 
       - name: Set up pinned uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
         with:
           version: 0.13.14
+
+      - name: Install CPython 3.12.16
+        run: uv python install 3.12.16
 
       - name: Check locked runtime
         run: uv lock --check --project experiments/uv-runtime
@@ -43,12 +41,12 @@ jobs:
         run: |
           $outputDir = Join-Path $env:RUNNER_TEMP 'uv-runtime-poc'
           New-Item -ItemType Directory -Path $outputDir -Force | Out-Null
-          python experiments/uv-runtime/build_poc.py --version 1.0.1 --output-dir $outputDir
+          uv run --python 3.12.16 --project experiments/uv-runtime python experiments/uv-runtime/build_poc.py --version 1.0.1 --output-dir $outputDir
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Validate offline installation and smoke test
         shell: pwsh
         run: |
           $package = Join-Path $env:RUNNER_TEMP 'uv-runtime-poc\SSURGO_Portal-1.0.1-uv-runtime-poc.zip'
-          python tests/verify_uv_offline_install.py --package $package
+          uv run --python 3.12.16 --project experiments/uv-runtime python tests/verify_uv_offline_install.py --package $package
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
