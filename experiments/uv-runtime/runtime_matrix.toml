@@ -1,6 +1,6 @@
 schema-version = 1
 platform = "windows-x86_64"
-status = "candidate-only"
+status = "supported"
 uv-version = "0.13.14"
 python-metadata-query = "uv python list --all-versions <minor>"
 
@@ -8,7 +8,7 @@ python-metadata-query = "uv python list --all-versions <minor>"
 [[targets]]
 id = "py311"
 python = "3.11.18"
-availability = "uv metadata: cpython-3.11.18-windows-x86_64-none <download available>"
+availability = "validated: exact locked install and NumPy/pandas/GDAL plus GDAL/OGR/OSR imports passed on Windows x64"
 project = "experiments/uv-runtime/targets/py311/pyproject.toml"
 lock = "experiments/uv-runtime/targets/py311/uv.lock"
 gdal-wheel = "https://github.com/cgohlke/geospatial-wheels/releases/download/v2025.3.30/gdal-3.10.2-cp311-cp311-win_amd64.whl"
@@ -16,7 +16,7 @@ gdal-wheel = "https://github.com/cgohlke/geospatial-wheels/releases/download/v20
 [[targets]]
 id = "py312"
 python = "3.12.16"
-availability = "existing exact interpreter verified in baseline"
+availability = "validated: exact locked install and NumPy/pandas/GDAL plus GDAL/OGR/OSR imports passed on Windows x64"
 project = "experiments/uv-runtime/pyproject.toml"
 lock = "experiments/uv-runtime/uv.lock"
 gdal-wheel = "https://github.com/cgohlke/geospatial-wheels/releases/download/v2026.11.14/gdal-3.13.3-cp312-cp312-win_amd64.whl"
@@ -24,7 +24,7 @@ gdal-wheel = "https://github.com/cgohlke/geospatial-wheels/releases/download/v20
 [[targets]]
 id = "py313"
 python = "3.13.18"
-availability = "uv metadata: cpython-3.13.18-windows-x86_64-none; interpreter installed in uv Python data directory"
+availability = "validated: exact locked install and NumPy/pandas/GDAL plus GDAL/OGR/OSR imports passed on Windows x64"
 project = "experiments/uv-runtime/targets/py313/pyproject.toml"
 lock = "experiments/uv-runtime/targets/py313/uv.lock"
 gdal-wheel = "https://github.com/cgohlke/geospatial-wheels/releases/download/v2026.11.14/gdal-3.13.3-cp313-cp313-win_amd64.whl"
@@ -32,7 +32,7 @@ gdal-wheel = "https://github.com/cgohlke/geospatial-wheels/releases/download/v20
 [[targets]]
 id = "py314"
 python = "3.14.7"
-availability = "existing interpreter: CPython 3.14.7"
+availability = "validated: exact locked install and NumPy/pandas/GDAL plus GDAL/OGR/OSR imports passed on Windows x64"
 project = "experiments/uv-runtime/targets/py314/pyproject.toml"
 lock = "experiments/uv-runtime/targets/py314/uv.lock"
 gdal-wheel = "https://github.com/cgohlke/geospatial-wheels/releases/download/v2026.11.14/gdal-3.13.3-cp314-cp314-win_amd64.whl"
@@ -40,7 +40,7 @@ gdal-wheel = "https://github.com/cgohlke/geospatial-wheels/releases/download/v20
 [[targets]]
 id = "py315"
 python = "3.15.2"
-availability = "uv metadata: cpython-3.15.2-windows-x86_64-none <download available>"
+availability = "validated: exact locked install and NumPy/pandas/GDAL plus GDAL/OGR/OSR imports passed on Windows x64"
 project = "experiments/uv-runtime/targets/py315/pyproject.toml"
 lock = "experiments/uv-runtime/targets/py315/uv.lock"
 gdal-wheel = "https://github.com/cgohlke/geospatial-wheels/releases/download/v2026.11.14/gdal-3.13.3-cp315-cp315-win_amd64.whl"

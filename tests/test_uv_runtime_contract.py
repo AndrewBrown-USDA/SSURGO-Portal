@@ -1,7 +1,9 @@
+import ast
 import re
 import tomllib
 import unittest
 from pathlib import Path
+from urllib.parse import unquote, urlparse
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -59,8 +61,56 @@ class UvRuntimeContractTests(unittest.TestCase):
     def setUpClass(cls):
         cls.matrix = _read_toml(MATRIX_PATH)
 
-    def test_candidate_targets_have_exact_pins_and_authoritative_lock_paths(self):
-        self.assertEqual(self.matrix["status"], "candidate-only")
+    def test_supported_targets_match_application_configuration(self):
+        config_path = ROOT / "Source" / "config.py"
+        tree = ast.parse(config_path.read_text(encoding="utf-8"))
+        static_config = next(
+            node.value
+            for node in tree.body
+            if isinstance(node, ast.Assign)
+            and any(
+                isinstance(target, ast.Name) and target.id == "static_config"
+                for target in node.targets
+            )
+        )
+        config_values = {
+            key.value: ast.literal_eval(value)
+            for key, value in zip(static_config.keys, static_config.values)
+            if isinstance(key, ast.Constant)
+            and key.value in {
+                "supportedPythonVersions",
+                "gdalWheel",
+                "pinnedLibraryVersions",
+            }
+        }
+        targets = self.matrix["targets"]
+        supported_versions = {target["python"] for target in targets}
+        self.assertEqual(self.matrix["status"], "supported")
+        self.assertEqual(set(config_values["supportedPythonVersions"]), supported_versions)
+        self.assertIn("3.14.7", supported_versions)
+        expected_gdal = {
+            target["python"]: "wheelhouse/"
+            + unquote(Path(urlparse(target["gdal-wheel"]).path).name)
+            for target in targets
+        }
+        self.assertEqual(config_values["gdalWheel"], expected_gdal)
+
+        pins = config_values["pinnedLibraryVersions"]
+        self.assertEqual(pins.get("bottle"), "0.12.19")
+        for target in targets:
+            lock = _read_toml(ROOT / Path(target["lock"]))
+            locked_versions = {
+                _normalize(package["name"]): package["version"]
+                for package in lock["package"]
+            }
+            for name, version in pins.items():
+                self.assertEqual(
+                    locked_versions.get(_normalize(name)),
+                    version,
+                    f"{target['id']} lock disagrees with pinned {name}",
+                )
+
+    def test_supported_targets_have_exact_pins_and_authoritative_lock_paths(self):
         targets = {target["id"]: target for target in self.matrix["targets"]}
         self.assertEqual(set(targets), set(EXPECTED_TARGETS))
 
