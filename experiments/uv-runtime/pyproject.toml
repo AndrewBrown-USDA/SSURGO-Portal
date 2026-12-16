@@ -2,7 +2,7 @@
 name = "ssurgo-uv-runtime"
 version = "0.1.0"
 description = "Windows x64 runtime dependency resolution candidate for SSURGO Portal"
-requires-python = "==3.12.*"
+requires-python = "==3.12.16"
 dependencies = [
     "bottle==0.12.19",
     "jsonschema",

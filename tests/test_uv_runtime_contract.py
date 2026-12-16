@@ -36,7 +36,7 @@ class UvRuntimeContractTests(unittest.TestCase):
 
     def test_candidate_targets_supported_python_and_windows_x64(self):
         project = self.project["project"]
-        self.assertEqual(project["requires-python"], "==3.12.*")
+        self.assertEqual(project["requires-python"], "==3.12.16")
         environments = self.project["tool"]["uv"]["environments"]
         self.assertTrue(
             any(

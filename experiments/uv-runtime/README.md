@@ -15,7 +15,7 @@ into an OS temporary directory.
 
 ## Resolution evidence
 
-`pyproject.toml` constrains the experiment to CPython 3.12 and Windows AMD64.
+`pyproject.toml` constrains the experiment to CPython 3.12.16 and Windows AMD64.
 The lock resolves all eight online installs configured in `Source/config.py`,
 including psutil even though its source references appear commented:
 
@@ -54,7 +54,7 @@ With `UV_CACHE_DIR`, `UV_PYTHON_INSTALL_DIR`, and `UV_PROJECT_ENVIRONMENT`
 pointing to OS temporary paths:
 
 1. `uv lock --check --project experiments/uv-runtime` — passed; resolved 23 packages.
-2. `uv run --project experiments/uv-runtime python -c "from osgeo import gdal, ogr, osr; print(gdal.VersionInfo())"` — passed; printed `3130300`.
+2. `uv run --python 3.12.16 --project experiments/uv-runtime python -c "import platform, sys; from osgeo import gdal, ogr, osr; print(sys.version); print(platform.machine()); print(gdal.VersionInfo())"` — passed; printed CPython 3.12.16, AMD64, and `3130300`.
 3. `python -m unittest discover -s tests -p "test_uv_runtime*.py" -v` — focused manifest/lock contract tests.
 
 This is build-host evidence only. No production config, workflow, version file,
