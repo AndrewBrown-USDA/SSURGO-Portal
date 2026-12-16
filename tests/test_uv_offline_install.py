@@ -86,6 +86,15 @@ class UvOfflineInstallValidationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Unexpected outer ZIP members"):
             validator.validate_package(package, self.root, self.lock)
 
+    def test_release_zip_uses_standard_readme_member(self):
+        pyz_path = self._write_pyz()
+        package = self.root / "release.zip"
+        with ZipFile(package, "w", compression=ZIP_DEFLATED) as archive:
+            archive.write(pyz_path, arcname="SSURGO_Portal.pyz")
+            archive.writestr("SSURGO_Portal_README.txt", "release readme")
+
+        validator.validate_package(package, self.root, self.lock, release=True)
+
     def test_find_links_containment_accepts_temp_directory(self):
         temp_root = self.root / "temp"
         wheelhouse = temp_root / "ssurgo-wheelhouse-test"
