@@ -23,11 +23,11 @@ static_config = {
     #Flag to check if PROJ_LIB is defeined. Should only need to do a check the first time checkEmptyShapefiles() is called.
     "checkProjLib" : True,
 
-    # The bundled native dependency is built specifically for Python 3.10.2.
-    "supportedPythonVersions": ("3.10.2",),
+    # The bundled native dependencies are built specifically for Python 3.12.16.
+    "supportedPythonVersions": ("3.12.16",),
 
-    # Required libraries are installed from stored "wheel" files or
-    # across the internet. In this version the wheel is used only for GDAL.
+    # Existing source/release initialization uses the GDAL wheel and internet
+    # libraries; the separate experimental PYZ can initialize from its wheelhouse.
 
     # Relative path to GDAL Wheel for one-time installation - Python version dependent
     # The following choices are only relevant for: (as reported by os.environ)
@@ -35,7 +35,7 @@ static_config = {
     #   OS=Windows_NT
     # The list can be expanded subject to Wheel availability and os detection.
     "gdalWheel": {
-        '3.10.2': 'python_libraries/gdal-3.10.2-cp310-cp310-win_amd64.whl'
+        '3.12.16': 'wheelhouse/gdal-3.13.3-cp312-cp312-win_amd64.whl'
     },
 
     # Internet library names are presented in a list.

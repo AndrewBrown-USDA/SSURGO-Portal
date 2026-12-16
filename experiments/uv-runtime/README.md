@@ -57,5 +57,39 @@ pointing to OS temporary paths:
 2. `uv run --python 3.12.16 --project experiments/uv-runtime python -c "import platform, sys; from osgeo import gdal, ogr, osr; print(sys.version); print(platform.machine()); print(gdal.VersionInfo())"` — passed; printed CPython 3.12.16, AMD64, and `3130300`.
 3. `python -m unittest discover -s tests -p "test_uv_runtime*.py" -v` — focused manifest/lock contract tests.
 
-This is build-host evidence only. No production config, workflow, version file,
-or existing GDAL download URL was changed.
+This is build-host evidence from Task 2.2.1. At that stage, no production
+config, workflow, version file, or existing GDAL download URL was changed.
+
+## Non-production wheelhouse ZIP prototype
+
+The `build_poc.py` builder creates a separate experimental ZIP. It does not
+change the production release workflow or release URL. The prototype requires
+the user to have CPython 3.12.16 installed; it does not bundle an interpreter.
+
+From the repository root, provide an output directory outside `Source/`:
+
+```powershell
+python experiments/uv-runtime/build_poc.py --version 1.0.1 --output-dir D:\build\ssurgo-uv-runtime
+```
+
+The builder exports the approved lock with `uv`, uses the explicitly selected
+CPython 3.12.16 interpreter and pip to download the platform wheels, verifies
+each wheel against the hashes in `uv.lock`, and places the complete locked
+wheelhouse inside the experimental `.pyz`. Temporary wheel staging and the
+candidate build environment are removed when the build finishes. The output
+ZIP contains `SSURGO_Portal.pyz` and this README.
+
+When the `.pyz` detects that dependencies need initialization, it extracts the
+bundled wheels only for that installation and invokes the selected interpreter's
+pip with `--no-index` and `--find-links`; it does not invoke uv or access an
+online package index. GDAL and its dependencies are installed through the same
+offline path. No wheel files are staged in `Source/`.
+
+The candidate interpreter can be used to smoke-test the generated package:
+
+```powershell
+uv run --python 3.12.16 --project experiments/uv-runtime python SSURGO_Portal.pyz --smoke-test
+```
+
+Expected output includes `SSURGO_PORTAL_SMOKE_TEST_OK`. This ZIP is a prototype,
+not a production release artifact.

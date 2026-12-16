@@ -16,7 +16,7 @@ from scripts import build_release_package
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 VERSION = (PROJECT_ROOT / "version.txt").read_text(encoding="utf-8").splitlines()[0]
-WHEEL_RELATIVE_PATH = "python_libraries/gdal-3.10.2-cp310-cp310-win_amd64.whl"
+WHEEL_RELATIVE_PATH = "wheelhouse/gdal-3.13.3-cp312-cp312-win_amd64.whl"
 
 
 class BuildReleasePackageTests(unittest.TestCase):
@@ -28,10 +28,10 @@ class BuildReleasePackageTests(unittest.TestCase):
             (project_root / "version.txt").write_text(VERSION + "\n", encoding="utf-8")
             (source_dir / "config.py").write_text(
                 "static_config = {\n"
-                "    'supportedPythonVersions': ('3.10.2',),\n"
+                "    'supportedPythonVersions': ('3.12.16',),\n"
                 "    'gdalWheel': {\n"
-                "        '3.10.2': "
-                "'python_libraries/gdal-3.10.2-cp310-cp310-win_amd64.whl'\n"
+                "        '3.12.16': "
+                "'wheelhouse/gdal-3.13.3-cp312-cp312-win_amd64.whl'\n"
                 "    },\n"
                 "}\n",
                 encoding="utf-8",
@@ -62,9 +62,12 @@ class BuildReleasePackageTests(unittest.TestCase):
 
     def test_matching_version_builds_exact_wrapper_and_nested_wheel(self):
         wheel_path = PROJECT_ROOT / "Source" / WHEEL_RELATIVE_PATH
+        wheelhouse_directory = wheel_path.parent
         if wheel_path.exists():
             self.fail(f"Refusing to overwrite existing staged wheel: {wheel_path}")
+        created_wheelhouse = not wheelhouse_directory.exists()
         try:
+            wheelhouse_directory.mkdir(parents=True, exist_ok=True)
             wheel_path.write_bytes(b"temporary packaging fixture, not a real wheel")
             with tempfile.TemporaryDirectory(dir=PROJECT_ROOT) as directory:
                 output_dir = Path(directory) / "build-output"
@@ -87,6 +90,8 @@ class BuildReleasePackageTests(unittest.TestCase):
                 self.assertTrue((output_dir / "SSURGO_Portal.pyz").is_file())
         finally:
             wheel_path.unlink(missing_ok=True)
+            if created_wheelhouse:
+                wheelhouse_directory.rmdir()
 
 
 if __name__ == "__main__":
