@@ -75,9 +75,10 @@ python experiments/uv-runtime/build_poc.py --version 1.0.1 --output-dir D:\build
 The builder exports the approved lock with `uv`, uses the explicitly selected
 CPython 3.12.16 interpreter and pip to download the platform wheels, verifies
 each wheel against the hashes in `uv.lock`, and places the complete locked
-wheelhouse inside the experimental `.pyz`. Temporary wheel staging and the
-candidate build environment are removed when the build finishes. The output
-ZIP contains `SSURGO_Portal.pyz` and this README.
+wheelhouse inside the experimental `.pyz`. To avoid Windows path-length
+failures, temporary wheel staging and the candidate build environment use a
+short-path temporary directory under the repository root; it is removed when
+the build finishes. The output ZIP contains `SSURGO_Portal.pyz` and this README.
 
 When the `.pyz` detects that dependencies need initialization, it extracts the
 bundled wheels only for that installation and invokes the selected interpreter's

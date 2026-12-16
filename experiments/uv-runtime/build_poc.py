@@ -8,6 +8,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import tomllib
 from zipfile import ZIP_DEFLATED, ZipFile
 
@@ -85,10 +86,9 @@ def build_poc(version, output_dir, project_root=None, uv_executable="uv"):
         raise ValueError("The output directory must be outside Source/")
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    build_dir = output_dir / f".uv-runtime-poc-build-{os.getpid()}"
-    if build_dir.exists():
-        raise FileExistsError(f"Build staging path already exists: {build_dir}")
-    build_dir.mkdir()
+    build_dir = Path(
+        tempfile.mkdtemp(prefix=".uv-runtime-poc-build-", dir=project_root)
+    )
     try:
         wheelhouse = build_dir / "wheelhouse"
         wheelhouse.mkdir()
