@@ -88,6 +88,13 @@ class UvRuntimeContractTests(unittest.TestCase):
         self.assertEqual(self.matrix["status"], "supported")
         self.assertEqual(set(config_values["supportedPythonVersions"]), supported_versions)
         self.assertIn("3.14.7", supported_versions)
+        self.assertEqual(
+            config_values["supportedPythonVersions"][0],
+            "3.12.16",
+            "The release builder selects the GDAL wheel for the first supported "
+            "version, while the existing release path stages only the 3.12.16 "
+            "wheel until a release target matrix is added.",
+        )
         expected_gdal = {
             target["python"]: "wheelhouse/"
             + unquote(Path(urlparse(target["gdal-wheel"]).path).name)

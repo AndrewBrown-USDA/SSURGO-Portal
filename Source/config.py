@@ -24,7 +24,7 @@ static_config = {
     "checkProjLib" : True,
 
     # Windows x64 targets validated with their exact locked environments.
-    "supportedPythonVersions": ("3.11.18", "3.12.16", "3.13.18", "3.14.7", "3.15.2"),
+    "supportedPythonVersions": ("3.12.16", "3.11.18", "3.13.18", "3.14.7", "3.15.2"),
 
     # Existing source/release initialization uses the GDAL wheel and internet
     # libraries; the separate experimental PYZ can initialize from its wheelhouse.
