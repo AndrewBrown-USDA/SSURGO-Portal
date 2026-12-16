@@ -2,11 +2,9 @@
 
 ## Result
 
-Python 3.12.16 x64 is a viable build-host candidate for this isolated runtime
-experiment. The complete configured online dependency set resolves, and the
-GDAL/OGR wheel imports successfully. This experiment does not change or select
-a production runtime: `Source/config.py` and the existing Python 3.10.2/cp310
-GDAL wheel configuration remain unchanged.
+CPython 3.12.16 x64 is the runtime for tagged packages from this branch. The
+complete configured dependency set resolves, and the GDAL/OGR wheel imports
+successfully.
 
 Python 3.12 remains in CPython security-maintenance status through October 2028
 according to the [Python Developer's Guide version schedule](https://devguide.python.org/versions/).
@@ -57,28 +55,34 @@ pointing to OS temporary paths:
 2. `uv run --python 3.12.16 --project experiments/uv-runtime python -c "import platform, sys; from osgeo import gdal, ogr, osr; print(sys.version); print(platform.machine()); print(gdal.VersionInfo())"` — passed; printed CPython 3.12.16, AMD64, and `3130300`.
 3. `python -m unittest discover -s tests -p "test_uv_runtime*.py" -v` — focused manifest/lock contract tests.
 
-This is build-host evidence from Task 2.2.1. At that stage, no production
-config, workflow, version file, or existing GDAL download URL was changed.
+The initial build-host assessment was completed in Task 2.2.1. The tagged
+release workflow in this branch now uses the locked wheelhouse package builder.
 
-## Non-production wheelhouse ZIP prototype
+## Wheelhouse ZIP builds
 
-The `build_poc.py` builder creates a separate experimental ZIP. It does not
-change the production release workflow or release URL. The prototype requires
-the user to have CPython 3.12.16 installed; it does not bundle an interpreter.
+The `build_poc.py` builder creates the locked wheelhouse package. The package
+requires the user to have CPython 3.12.16 installed; it does not bundle an
+interpreter.
 
-From the repository root, provide an output directory outside `Source/`:
+From the repository root, provide an output directory outside `Source/` to
+build the prototype ZIP:
 
 ```powershell
 python experiments/uv-runtime/build_poc.py --version 1.0.1 --output-dir D:\build\ssurgo-uv-runtime
 ```
 
-The builder exports the approved lock with `uv`, uses the explicitly selected
-CPython 3.12.16 interpreter and pip to download the platform wheels, verifies
-each wheel against the hashes in `uv.lock`, and places the complete locked
-wheelhouse inside the experimental `.pyz`. To avoid Windows path-length
+The default build exports the approved lock with `uv`, uses the explicitly
+selected CPython 3.12.16 interpreter and pip to download the platform wheels,
+verifies each wheel against the hashes in `uv.lock`, and places the complete
+locked wheelhouse inside the `.pyz`. To avoid Windows path-length
 failures, temporary wheel staging and the candidate build environment use a
 short-path temporary directory under the repository root; it is removed when
-the build finishes. The output ZIP contains `SSURGO_Portal.pyz` and this README.
+the build finishes. The prototype ZIP contains `SSURGO_Portal.pyz` and this
+README.
+
+The tagged Windows release workflow passes `--release` to create the standard
+`SSURGO_Portal-<version>.zip` with `SSURGO_Portal.pyz` and the user-facing
+`SSURGO_Portal_README.txt`.
 
 When the `.pyz` detects that dependencies need initialization, it extracts the
 bundled wheels only for that installation and invokes the selected interpreter's
@@ -92,5 +96,5 @@ The candidate interpreter can be used to smoke-test the generated package:
 uv run --python 3.12.16 --project experiments/uv-runtime python SSURGO_Portal.pyz --smoke-test
 ```
 
-Expected output includes `SSURGO_PORTAL_SMOKE_TEST_OK`. This ZIP is a prototype,
-not a production release artifact.
+Expected output includes `SSURGO_PORTAL_SMOKE_TEST_OK`. The default ZIP is a
+prototype; the tagged workflow uses the release mode.

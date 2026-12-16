@@ -1,4 +1,4 @@
-"""Validate and exercise the experimental offline uv-runtime package."""
+"""Validate and exercise the offline uv-runtime package."""
 
 import argparse
 import hashlib
@@ -17,6 +17,10 @@ from zipfile import BadZipFile, ZipFile
 ROOT = Path(__file__).resolve().parents[1]
 LOCK_PATH = ROOT / "experiments" / "uv-runtime" / "uv.lock"
 OUTER_MEMBERS = {"SSURGO_Portal.pyz", "README.md"}
+RELEASE_OUTER_MEMBERS = {
+    "SSURGO_Portal.pyz",
+    "SSURGO_Portal_README.txt",
+}
 SMOKE_MARKER = "SSURGO_PORTAL_SMOKE_TEST_OK"
 OFFLINE_MARKER = "SSURGO_PORTAL_OFFLINE_INSTALL_OK"
 NORMALIZE = re.compile(r"[-_.]+")
@@ -106,11 +110,12 @@ def validate_nested_pyz(pyz_path, lock):
     return found
 
 
-def validate_package(package_path, extraction_dir, lock):
+def validate_package(package_path, extraction_dir, lock, release=False):
     package_path = Path(package_path)
     with ZipFile(package_path) as outer:
         names = outer.namelist()
-        if len(names) != len(OUTER_MEMBERS) or set(names) != OUTER_MEMBERS:
+        expected_members = RELEASE_OUTER_MEMBERS if release else OUTER_MEMBERS
+        if len(names) != len(expected_members) or set(names) != expected_members:
             raise ValueError(f"Unexpected outer ZIP members: {names}")
         if outer.testzip() is not None:
             raise ValueError("Outer ZIP contains a corrupt member")
@@ -283,13 +288,20 @@ def _run_package_checks(pyz_path, temp_root):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--package", required=True, help="path to the experimental ZIP")
+    parser.add_argument("--package", required=True, help="path to the runtime ZIP package")
+    parser.add_argument(
+        "--release",
+        action="store_true",
+        help="validate the standard release ZIP member names",
+    )
     args = parser.parse_args()
     try:
         with LOCK_PATH.open("rb") as lock_file:
             lock = tomllib.load(lock_file)
         with tempfile.TemporaryDirectory(prefix="ssurgo-uv-ci-") as temp_root:
-            pyz_path, wheels = validate_package(args.package, temp_root, lock)
+            pyz_path, wheels = validate_package(
+                args.package, temp_root, lock, release=args.release
+            )
             print(f"Validated {len(wheels)} locked wheel hashes")
             _run_package_checks(pyz_path, temp_root)
     except (OSError, ValueError, BadZipFile, subprocess.SubprocessError) as error:

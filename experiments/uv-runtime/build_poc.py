@@ -1,4 +1,4 @@
-"""Build a non-production ZIP with an offline, locked Windows wheelhouse."""
+"""Build a Windows ZIP with an offline, locked wheelhouse."""
 
 import argparse
 import hashlib
@@ -18,10 +18,25 @@ PROJECT_DIR = PROJECT_ROOT / "experiments" / "uv-runtime"
 SOURCE_DIR = PROJECT_ROOT / "Source"
 PYZ_NAME = "SSURGO_Portal.pyz"
 NORMALIZE = re.compile(r"[-_.]+")
+PRERELEASE_SUFFIX = re.compile(
+    r"-(?:alpha|beta|rc)[.-]?\d+(?:\.\d+)*",
+    re.IGNORECASE,
+)
 
 
 def _normalize(value):
     return NORMALIZE.sub("-", value).lower()
+
+
+def matches_release_version(release_version, requested_version):
+    if requested_version == release_version:
+        return True
+    if not requested_version.startswith(release_version):
+        return False
+    return (
+        PRERELEASE_SUFFIX.fullmatch(requested_version[len(release_version) :])
+        is not None
+    )
 
 
 def read_lock(lock_path):
@@ -67,7 +82,13 @@ def verify_wheelhouse(wheelhouse, lock):
     return sorted(path.name for path in Path(wheelhouse).glob("*.whl"))
 
 
-def build_poc(version, output_dir, project_root=None, uv_executable="uv"):
+def build_poc(
+    version,
+    output_dir,
+    project_root=None,
+    uv_executable="uv",
+    release=False,
+):
     project_root = Path(project_root or PROJECT_ROOT).resolve()
     source_dir = project_root / "Source"
     project_dir = project_root / "experiments" / "uv-runtime"
@@ -75,10 +96,11 @@ def build_poc(version, output_dir, project_root=None, uv_executable="uv"):
     expected_version = (project_root / "version.txt").read_text(
         encoding="utf-8"
     ).splitlines()[0]
-    if version != expected_version:
+    if not matches_release_version(expected_version, version):
         raise ValueError(
             f"Version mismatch: requested {version!r}, but version.txt contains "
-            f"{expected_version!r}"
+            f"{expected_version!r}; use the exact version or a supported "
+            "alpha, beta, or rc prerelease suffix"
         )
 
     output_dir = Path(output_dir).resolve()
@@ -162,11 +184,17 @@ def build_poc(version, output_dir, project_root=None, uv_executable="uv"):
             check=True,
         )
 
-        zip_path = output_dir / f"SSURGO_Portal-{version}-uv-runtime-poc.zip"
-        readme = project_root / "experiments" / "uv-runtime" / "README.md"
+        if release:
+            zip_path = output_dir / f"SSURGO_Portal-{version}.zip"
+            readme = project_root / "SSURGO_Portal_README.txt"
+            readme_name = readme.name
+        else:
+            zip_path = output_dir / f"SSURGO_Portal-{version}-uv-runtime-poc.zip"
+            readme = project_root / "experiments" / "uv-runtime" / "README.md"
+            readme_name = "README.md"
         with ZipFile(zip_path, "w", compression=ZIP_DEFLATED) as archive:
             archive.write(pyz_path, arcname=PYZ_NAME)
-            archive.write(readme, arcname="README.md")
+            archive.write(readme, arcname=readme_name)
     finally:
         shutil.rmtree(build_dir)
     return zip_path
@@ -180,11 +208,16 @@ def main():
         required=True,
         help="caller-provided directory outside Source/ for generated package files",
     )
+    parser.add_argument(
+        "--release",
+        action="store_true",
+        help="build the standard versioned release ZIP instead of the prototype ZIP",
+    )
     args = parser.parse_args()
     try:
-        build_poc(args.version, args.output_dir)
+        build_poc(args.version, args.output_dir, release=args.release)
     except (OSError, ValueError, subprocess.CalledProcessError) as error:
-        parser.exit(1, f"Experimental package build failed: {error}\n")
+        parser.exit(1, f"Package build failed: {error}\n")
 
 
 if __name__ == "__main__":

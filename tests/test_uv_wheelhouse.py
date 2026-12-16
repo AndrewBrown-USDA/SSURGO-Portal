@@ -20,6 +20,12 @@ BUILD_SPEC.loader.exec_module(build_poc)
 
 
 class UvWheelhouseTests(unittest.TestCase):
+    def test_release_version_accepts_prerelease_suffix_for_current_version(self):
+        self.assertTrue(build_poc.matches_release_version("1.0.1", "1.0.1-rc1"))
+        self.assertTrue(build_poc.matches_release_version("1.0.1", "1.0.1-beta.2"))
+        self.assertFalse(build_poc.matches_release_version("1.0.1", "1.0.2-rc1"))
+        self.assertFalse(build_poc.matches_release_version("1.0.1", "1.0.1-test"))
+
     def test_runtime_requirements_pin_every_locked_distribution(self):
         lock = build_poc.read_lock(ROOT / "experiments" / "uv-runtime" / "uv.lock")
         requirements = build_poc.runtime_requirements(lock)
