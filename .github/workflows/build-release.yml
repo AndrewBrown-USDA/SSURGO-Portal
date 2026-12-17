@@ -1,4 +1,4 @@
-name: Build tagged Windows package
+name: Build tagged Windows packages
 
 on:
   push:
@@ -9,8 +9,11 @@ permissions:
   contents: read
 
 jobs:
-  build:
+  verify:
     runs-on: windows-latest
+    outputs:
+      version: ${{ steps.tag_version.outputs.version }}
+      package_version: ${{ steps.tag_version.outputs.package_version }}
     steps:
       - name: Check out source
         uses: actions/checkout@v7
@@ -40,38 +43,133 @@ jobs:
             throw "Tag version '$version' must match version.txt '$releaseVersion' or use an alpha, beta, or rc prerelease suffix"
           }
           "version=$version" >> $env:GITHUB_OUTPUT
+          "package_version=$releaseVersion" >> $env:GITHUB_OUTPUT
 
       - name: Run unit tests
         run: uv run --python 3.12.16 --project experiments/uv-runtime python -m unittest discover -s tests -p "test_*.py" -v
 
       - name: Verify native GDAL imports
-        run: uv run --python 3.12.16 --project experiments/uv-runtime python -c "from osgeo import gdal, ogr, osr; print(gdal.VersionInfo())"
+        run: uv run --python 3.12.16 --project experiments/uv-runtime python -c "from osgeo import gdal, ogr, osr; print(gdal.VersionInfo(), ogr.GetDriverCount(), osr.GetPROJVersionMajor())"
 
-      - name: Build versioned offline package
+  build-offline:
+    needs: verify
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: py311
+            python: 3.11.18
+            project: experiments/uv-runtime/targets/py311
+          - target: py312
+            python: 3.12.16
+            project: experiments/uv-runtime
+          - target: py313
+            python: 3.13.18
+            project: experiments/uv-runtime/targets/py313
+          - target: py314
+            python: 3.14.7
+            project: experiments/uv-runtime/targets/py314
+          - target: py315
+            python: 3.15.2
+            project: experiments/uv-runtime/targets/py315
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Set up pinned uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
+        with:
+          version: 0.13.14
+
+      - name: Install CPython ${{ matrix.python }}
+        run: uv python install ${{ matrix.python }}
+
+      - name: Check locked runtime
+        run: uv lock --check --project ${{ matrix.project }}
+
+      - name: Verify native GDAL imports
+        run: uv run --python ${{ matrix.python }} --project ${{ matrix.project }} python -c "from osgeo import gdal, ogr, osr; print(gdal.VersionInfo(), ogr.GetDriverCount(), osr.GetPROJVersionMajor())"
+
+      - name: Build and validate offline package
         shell: pwsh
         env:
-          PACKAGE_VERSION: ${{ steps.tag_version.outputs.version }}
+          TARGET: ${{ matrix.target }}
+          PYTHON_VERSION: ${{ matrix.python }}
+          PACKAGE_VERSION: ${{ needs.verify.outputs.version }}
+          PACKAGE_BASE_VERSION: ${{ needs.verify.outputs.package_version }}
         run: |
-          $outputDir = Join-Path $env:RUNNER_TEMP 'release-package'
+          $outputDir = Join-Path $env:RUNNER_TEMP "release-$env:PACKAGE_VERSION-$env:TARGET-${{ github.run_id }}-${{ github.run_attempt }}"
           New-Item -ItemType Directory -Path $outputDir -Force | Out-Null
-          uv run --python 3.12.16 --project experiments/uv-runtime python experiments/uv-runtime/build_poc.py --version $env:PACKAGE_VERSION --output-dir $outputDir --release
+          uv run --python $env:PYTHON_VERSION --project ${{ matrix.project }} python experiments/uv-runtime/build_poc.py --target $env:TARGET --output-dir $outputDir --release
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - name: Validate offline package and smoke test
-        shell: pwsh
-        env:
-          PACKAGE_VERSION: ${{ steps.tag_version.outputs.version }}
-        run: |
-          $zipPath = Join-Path $env:RUNNER_TEMP "release-package\SSURGO_Portal-$env:PACKAGE_VERSION.zip"
-          if (-not (Test-Path -LiteralPath $zipPath -PathType Leaf)) {
-            throw "Expected package ZIP is missing: $zipPath"
+          $fileVersion = (Get-Content version.txt -TotalCount 1).Trim()
+          if ($fileVersion -ne $env:PACKAGE_BASE_VERSION) {
+            throw "Package version changed between tag validation and build: $env:PACKAGE_BASE_VERSION -> $fileVersion"
           }
-          uv run --python 3.12.16 --project experiments/uv-runtime python tests/verify_uv_offline_install.py --package $zipPath --release
+          if ($env:PACKAGE_VERSION -ne $fileVersion) {
+            Write-Output "Prerelease tag $env:PACKAGE_VERSION uses package version.txt $fileVersion; the in-scope builder names package files from version.txt."
+          }
+          $zipPath = Join-Path $outputDir "SSURGO_Portal-$fileVersion-$env:TARGET.zip"
+          if (-not (Test-Path -LiteralPath $zipPath -PathType Leaf)) {
+            throw "Expected release-mode offline package is missing: $zipPath"
+          }
+          uv run --python $env:PYTHON_VERSION --project ${{ matrix.project }} python tests/verify_uv_offline_install.py --package $zipPath --target $env:TARGET
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      - name: Upload CI artifact
+      - name: Upload offline artifact
         uses: actions/upload-artifact@v7
         with:
-          name: SSURGO_Portal-${{ steps.tag_version.outputs.version }}
-          path: ${{ runner.temp }}/release-package/SSURGO_Portal-${{ steps.tag_version.outputs.version }}.zip
+          name: SSURGO_Portal-${{ needs.verify.outputs.version }}-offline-${{ matrix.target }}-package-${{ needs.verify.outputs.package_version }}
+          path: ${{ runner.temp }}/release-${{ needs.verify.outputs.version }}-${{ matrix.target }}-${{ github.run_id }}-${{ github.run_attempt }}/*.zip
+          if-no-files-found: error
+
+  build-online:
+    needs: verify
+    runs-on: windows-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+
+      - name: Set up pinned uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951
+        with:
+          version: 0.13.14
+
+      - name: Install bootstrap and managed Python versions
+        run: |
+          uv python install 3.12.16
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          uv python install 3.14.7
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Build and integrate online bootstrap
+        shell: pwsh
+        env:
+          TAG_VERSION: ${{ needs.verify.outputs.version }}
+          PACKAGE_VERSION: ${{ needs.verify.outputs.package_version }}
+        run: |
+          $outputDir = Join-Path $env:RUNNER_TEMP "online-release-${{ needs.verify.outputs.version }}-${{ github.run_id }}-${{ github.run_attempt }}"
+          New-Item -ItemType Directory -Path $outputDir -Force | Out-Null
+          uv run --python 3.12.16 --project experiments/uv-runtime python experiments/uv-runtime/build_online.py --output-dir $outputDir
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $fileVersion = (Get-Content version.txt -TotalCount 1).Trim()
+          if ($fileVersion -ne $env:PACKAGE_VERSION) {
+            throw "Package version changed between tag validation and build: $env:PACKAGE_VERSION -> $fileVersion"
+          }
+          if ($env:TAG_VERSION -ne $fileVersion) {
+            Write-Output "Prerelease tag $env:TAG_VERSION uses online package version.txt $fileVersion; build_online.py names package files from version.txt."
+          }
+          $package = Join-Path $outputDir "SSURGO_Portal-$fileVersion.pyz"
+          if (-not (Test-Path -LiteralPath $package -PathType Leaf)) {
+            throw "Expected online bootstrap package is missing: $package"
+          }
+          uv run --python 3.14.7 --no-project python $package --python 3.14.7 --smoke-test-gdal
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Upload online bootstrap artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: SSURGO_Portal-${{ needs.verify.outputs.version }}-online-bootstrap-package-${{ needs.verify.outputs.package_version }}
+          path: ${{ runner.temp }}/online-release-${{ needs.verify.outputs.version }}-${{ github.run_id }}-${{ github.run_attempt }}/SSURGO_Portal-*.pyz
           if-no-files-found: error

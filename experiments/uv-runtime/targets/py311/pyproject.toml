@@ -1,0 +1,22 @@
+[project]
+name = "ssurgo-uv-runtime-py311"
+version = "0.1.0"
+description = "Windows x64 CPython 3.11 runtime dependency resolution candidate for SSURGO Portal"
+requires-python = "==3.11.18"
+dependencies = [
+    "bottle==0.12.19",
+    "jsonschema",
+    "requests",
+    "dbf",
+    "numpy",
+    "psutil",
+    "pandas",
+    "openpyxl",
+    "GDAL @ https://github.com/cgohlke/geospatial-wheels/releases/download/v2025.3.30/gdal-3.10.2-cp311-cp311-win_amd64.whl",
+]
+
+[tool.uv]
+package = false
+environments = [
+    "sys_platform == 'win32' and platform_machine == 'AMD64'",
+]

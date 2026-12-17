@@ -1,100 +1,119 @@
-# Windows x64 uv runtime candidate
+# Windows x64 managed runtime packages
 
-## Result
+This experiment produces two Windows x64 distributions. Offline archives bundle
+a complete managed interpreter and locked dependencies; the online bootstrap
+package provisions an app-owned interpreter and dependencies at first run. Both
+launch through `SSURGO_Portal.pyz`.
 
-CPython 3.12.16 x64 is the runtime for tagged packages from this branch. The
-complete configured dependency set resolves, and the GDAL/OGR wheel imports
-successfully.
+## Supported runtime targets
 
-Python 3.12 remains in CPython security-maintenance status through October 2028
-according to the [Python Developer's Guide version schedule](https://devguide.python.org/versions/).
-The selected interpreter was CPython 3.12.16, 64-bit AMD64, installed by uv
-into an OS temporary directory.
+The validated Windows x64 targets and their lock projects are:
 
-## Resolution evidence
+| Target | CPython | Lock project |
+| --- | --- | --- |
+| `py311` | 3.11.18 | `experiments/uv-runtime/targets/py311` |
+| `py312` | 3.12.16 | `experiments/uv-runtime` (root project/lock) |
+| `py313` | 3.13.18 | `experiments/uv-runtime/targets/py313` |
+| `py314` | 3.14.7 | `experiments/uv-runtime/targets/py314` |
+| `py315` | 3.15.2 | `experiments/uv-runtime/targets/py315` |
 
-`pyproject.toml` constrains the experiment to CPython 3.12.16 and Windows AMD64.
-The lock resolves all eight online installs configured in `Source/config.py`,
-including psutil even though its source references appear commented:
+Each target passed locked installation and imports of NumPy, pandas, GDAL, OGR,
+and OSR. This list is the supported offline set and the tested online set; it is
+not a claim that every Python version uv can install is compatible.
 
-| Configured distribution | Locked version |
-| --- | --- |
-| bottle | 0.12.19 |
-| jsonschema | 4.26.0 |
-| requests | 2.34.2 |
-| dbf | 0.99.11 |
-| numpy | 1.26.4 |
-| psutil | 7.2.2 |
-| pandas | 3.0.6 |
-| openpyxl | 3.1.5 |
+## User runtime selection and bootstrap prerequisite
 
-uv resolved 23 packages total, including these direct dependencies and their
-transitive dependencies, for `platform_machine == 'AMD64'` and
-`sys_platform == 'win32'`.
-
-## GDAL/OGR wheel evidence
-
-- Wheel: `gdal-3.13.3-cp312-cp312-win_amd64.whl`
-- Publisher/release: [cgohlke/geospatial-wheels v2026.11.14](https://github.com/cgohlke/geospatial-wheels/releases/tag/v2026.11.14)
-- Asset URL:
-  `https://github.com/cgohlke/geospatial-wheels/releases/download/v2026.11.14/gdal-3.13.3-cp312-cp312-win_amd64.whl`
-- SHA-256: `ccb27ca0dfb2a7b108299ec9eaba6768e6d86d13b4cb4eef5e7aeb76a2aefec8`
-- uv recorded the same SHA-256 in `uv.lock`.
-- On the candidate environment, importing `gdal`, `ogr`, and `osr` succeeded;
-  `gdal.VersionInfo()` printed `3130300` (GDAL 3.13.3).
-
-The downloaded wheel, interpreter installation, uv cache, and virtual
-environment were kept in OS temporary storage and are not project artifacts.
-
-## Validation
-
-With `UV_CACHE_DIR`, `UV_PYTHON_INSTALL_DIR`, and `UV_PROJECT_ENVIRONMENT`
-pointing to OS temporary paths:
-
-1. `uv lock --check --project experiments/uv-runtime` — passed; resolved 23 packages.
-2. `uv run --python 3.12.16 --project experiments/uv-runtime python -c "import platform, sys; from osgeo import gdal, ogr, osr; print(sys.version); print(platform.machine()); print(gdal.VersionInfo())"` — passed; printed CPython 3.12.16, AMD64, and `3130300`.
-3. `python -m unittest discover -s tests -p "test_uv_runtime*.py" -v` — focused manifest/lock contract tests.
-
-The initial build-host assessment was completed in Task 2.2.1. The tagged
-release workflow in this branch now uses the locked wheelhouse package builder.
-
-## Wheelhouse ZIP builds
-
-The `build_poc.py` builder creates the locked wheelhouse package. The package
-requires the user to have CPython 3.12.16 installed; it does not bundle an
-interpreter.
-
-From the repository root, provide an output directory outside `Source/` to
-build the prototype ZIP:
+The `.pyz` bootstrap requires a 64-bit CPython 3.10+ to start. The application
+runs under a managed CPython 3.11+ runtime, not the bootstrap interpreter.
+Offline users choose a ZIP for its included version. Online users select a
+version at the prompt or pass it explicitly, for example:
 
 ```powershell
-python experiments/uv-runtime/build_poc.py --version 1.0.1 --output-dir D:\build\ssurgo-uv-runtime
+python SSURGO_Portal.pyz --python 3.14.7
 ```
 
-The default build exports the approved lock with `uv`, uses the explicitly
-selected CPython 3.12.16 interpreter and pip to download the platform wheels,
-verifies each wheel against the hashes in `uv.lock`, and places the complete
-locked wheelhouse inside the `.pyz`. To avoid Windows path-length
-failures, temporary wheel staging and the candidate build environment use a
-short-path temporary directory under the repository root; it is removed when
-the build finishes. The prototype ZIP contains `SSURGO_Portal.pyz` and this
-README.
+The online package includes the supported target locks. Out-of-matrix versions
+are best-effort: dependencies may not resolve and a matching Windows GDAL wheel
+may be unavailable; the bootstrap reports this explicitly.
 
-The tagged Windows release workflow passes `--release` to create the standard
-`SSURGO_Portal-<version>.zip` with `SSURGO_Portal.pyz` and the user-facing
-`SSURGO_Portal_README.txt`.
+## Offline package build and validation
 
-When the `.pyz` detects that dependencies need initialization, it extracts the
-bundled wheels only for that installation and invokes the selected interpreter's
-pip with `--no-index` and `--find-links`; it does not invoke uv or access an
-online package index. GDAL and its dependencies are installed through the same
-offline path. No wheel files are staged in `Source/`.
-
-The candidate interpreter can be used to smoke-test the generated package:
+From the repository root, build each release-mode archive into a unique output
+directory outside `Source/`:
 
 ```powershell
-uv run --python 3.12.16 --project experiments/uv-runtime python SSURGO_Portal.pyz --smoke-test
+$target = 'py314'
+$python = '3.14.7'
+$project = 'experiments/uv-runtime/targets/py314'
+$outputDir = Join-Path $env:TEMP ("ssurgo-offline-$target-" + [guid]::NewGuid())
+uv run --python $python --project $project python experiments/uv-runtime/build_poc.py --target $target --output-dir $outputDir --release
+$package = Join-Path $outputDir "SSURGO_Portal-$(Get-Content version.txt -TotalCount 1)-$target.zip"
+uv run --python $python --project $project python tests/verify_uv_offline_install.py --package $package --target $target
 ```
 
-Expected output includes `SSURGO_PORTAL_SMOKE_TEST_OK`. The default ZIP is a
-prototype; the tagged workflow uses the release mode.
+Use the matching target ID, exact CPython version, and lock project from the
+table. The `py312` project is the root `experiments/uv-runtime` project. The
+release ZIP contains `SSURGO_Portal.pyz`, this user README, the managed runtime,
+locked dependencies/native libraries, and license notices. The validator checks
+package contents, runtime handoff, imports, and offline behavior.
+
+## Online bootstrap build and integration
+
+Build the network bootstrap `.pyz` from the root lock project, then exercise the
+integration with the exact required CPython version:
+
+```powershell
+$outputDir = Join-Path $env:TEMP ("ssurgo-online-" + [guid]::NewGuid())
+uv run --python 3.12.16 --project experiments/uv-runtime python experiments/uv-runtime/build_online.py --output-dir $outputDir
+$package = Join-Path $outputDir "SSURGO_Portal-$(Get-Content version.txt -TotalCount 1).pyz"
+uv run --python 3.14.7 --no-project python $package --python 3.14.7 --smoke-test-gdal
+```
+
+Expected output starts with `SSURGO_PORTAL_SMOKE_TEST_OK` and reports GDAL,
+OGR, and OSR imports/versions. This integration needs network access and uses
+Astral's pinned uv installer only when no accessible uv 0.13.14 is available.
+
+## Lock and CI validation
+
+Check the root/`py312` lock and every other target lock:
+
+```powershell
+uv lock --check --project experiments/uv-runtime
+uv lock --check --project experiments/uv-runtime/targets/py311
+uv lock --check --project experiments/uv-runtime/targets/py313
+uv lock --check --project experiments/uv-runtime/targets/py314
+uv lock --check --project experiments/uv-runtime/targets/py315
+```
+
+The target verifier installs every declared runtime into isolated temporary
+environments and validates native imports and lock/config agreement:
+
+```powershell
+python tests/verify_uv_runtime_targets.py --all
+```
+
+The PR workflow runs lock checks, the complete unit-test suite, native imports,
+and release-mode offline build/validation across all five targets. It runs the
+online integration with exactly `--python 3.14.7`. The tag workflow uploads one
+uniquely named offline artifact per target and one online bootstrap artifact;
+it does not create a GitHub Release.
+
+Accepted prerelease tags retain the existing tag-validation behavior, but the
+in-scope builders derive package filenames and online package metadata from
+`version.txt`; they have no tag-version option. For prerelease tags, artifact
+names therefore identify both the tag version and the package's `version.txt`
+version, while the contained ZIP/`.pyz` retains the latter. Making package
+metadata itself match a prerelease tag requires an out-of-scope builder change.
+
+## App-owned online data and network limits
+
+On Windows, the online bootstrap stores its managed assets under
+`%LOCALAPPDATA%\SSURGO-Portal\`: `tools\uv`, `python`, `cache`, `downloads`, and
+`envs\<python-version>\<app-version>`. It leaves PATH and shell profiles
+unchanged. Managed-device execution policy or restricted network access can
+block Astral's installer, package sources, or native GDAL wheel downloads. The
+bootstrap reports installer/policy failures and does not attempt to bypass
+endpoint controls. Use the offline archive if online setup is prohibited.
+
+A native `.exe` launcher/installer remains deferred; these distributions use a
+ZIP plus `.pyz` bootstrap.

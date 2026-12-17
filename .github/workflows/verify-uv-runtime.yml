@@ -6,7 +6,9 @@ on:
       - 'Source/**'
       - 'experiments/uv-runtime/**'
       - 'tests/**'
+      - 'SSURGO_Portal_README.txt'
       - '.github/workflows/verify-uv-runtime.yml'
+      - '.github/workflows/build-release.yml'
   workflow_dispatch:
 
 permissions:
@@ -15,6 +17,25 @@ permissions:
 jobs:
   verify:
     runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: py311
+            python: 3.11.18
+            project: experiments/uv-runtime/targets/py311
+          - target: py312
+            python: 3.12.16
+            project: experiments/uv-runtime
+          - target: py313
+            python: 3.13.18
+            project: experiments/uv-runtime/targets/py313
+          - target: py314
+            python: 3.14.7
+            project: experiments/uv-runtime/targets/py314
+          - target: py315
+            python: 3.15.2
+            project: experiments/uv-runtime/targets/py315
     steps:
       - name: Check out source
         uses: actions/checkout@v7
@@ -24,29 +45,48 @@ jobs:
         with:
           version: 0.13.14
 
-      - name: Install CPython 3.12.16
-        run: uv python install 3.12.16
+      - name: Install CPython ${{ matrix.python }}
+        run: uv python install ${{ matrix.python }}
 
       - name: Check locked runtime
-        run: uv lock --check --project experiments/uv-runtime
+        run: uv lock --check --project ${{ matrix.project }}
 
       - name: Verify native GDAL imports
-        run: uv run --python 3.12.16 --project experiments/uv-runtime python -c "from osgeo import gdal, ogr, osr; print(gdal.VersionInfo())"
+        run: uv run --python ${{ matrix.python }} --project ${{ matrix.project }} python -c "from osgeo import gdal, ogr, osr; print(gdal.VersionInfo(), ogr.GetDriverCount(), osr.GetPROJVersionMajor())"
 
       - name: Run unit tests
-        run: uv run --python 3.12.16 --project experiments/uv-runtime python -m unittest discover -s tests -p "test_*.py" -v
+        run: uv run --python ${{ matrix.python }} --project ${{ matrix.project }} python -m unittest discover -s tests -p "test_*.py" -v
 
-      - name: Build runtime package
+      - name: Build release-mode offline package
         shell: pwsh
+        env:
+          TARGET: ${{ matrix.target }}
+          PYTHON_VERSION: ${{ matrix.python }}
         run: |
-          $outputDir = Join-Path $env:RUNNER_TEMP 'uv-runtime-poc'
+          $outputDir = Join-Path $env:RUNNER_TEMP "offline-$env:TARGET-${{ github.run_id }}-${{ github.run_attempt }}"
           New-Item -ItemType Directory -Path $outputDir -Force | Out-Null
-          uv run --python 3.12.16 --project experiments/uv-runtime python experiments/uv-runtime/build_poc.py --version 1.0.1 --output-dir $outputDir
+          uv run --python $env:PYTHON_VERSION --project ${{ matrix.project }} python experiments/uv-runtime/build_poc.py --target $env:TARGET --output-dir $outputDir --release
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $version = (Get-Content version.txt -TotalCount 1).Trim()
+          $package = Join-Path $outputDir "SSURGO_Portal-$version-$env:TARGET.zip"
+          if (-not (Test-Path -LiteralPath $package -PathType Leaf)) {
+            throw "Expected offline package is missing: $package"
+          }
+          uv run --python $env:PYTHON_VERSION --project ${{ matrix.project }} python tests/verify_uv_offline_install.py --package $package --target $env:TARGET
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-      - name: Validate offline installation and smoke test
+      - name: Build and integrate online bootstrap with CPython 3.14.7
+        if: matrix.target == 'py314'
         shell: pwsh
         run: |
-          $package = Join-Path $env:RUNNER_TEMP 'uv-runtime-poc\SSURGO_Portal-1.0.1-uv-runtime-poc.zip'
-          uv run --python 3.12.16 --project experiments/uv-runtime python tests/verify_uv_offline_install.py --package $package
+          $outputDir = Join-Path $env:RUNNER_TEMP "online-bootstrap-${{ github.run_id }}-${{ github.run_attempt }}"
+          New-Item -ItemType Directory -Path $outputDir -Force | Out-Null
+          uv run --python 3.12.16 --project experiments/uv-runtime python experiments/uv-runtime/build_online.py --output-dir $outputDir
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $version = (Get-Content version.txt -TotalCount 1).Trim()
+          $package = Join-Path $outputDir "SSURGO_Portal-$version.pyz"
+          if (-not (Test-Path -LiteralPath $package -PathType Leaf)) {
+            throw "Expected online bootstrap package is missing: $package"
+          }
+          uv run --python 3.14.7 --no-project python $package --python 3.14.7 --smoke-test-gdal
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

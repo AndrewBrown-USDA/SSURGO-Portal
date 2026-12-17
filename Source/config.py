@@ -23,8 +23,8 @@ static_config = {
     #Flag to check if PROJ_LIB is defeined. Should only need to do a check the first time checkEmptyShapefiles() is called.
     "checkProjLib" : True,
 
-    # The bundled native dependencies are built specifically for Python 3.12.16.
-    "supportedPythonVersions": ("3.12.16",),
+    # Windows x64 targets validated with their exact locked environments.
+    "supportedPythonVersions": ("3.12.16", "3.11.18", "3.13.18", "3.14.7", "3.15.2"),
 
     # Existing source/release initialization uses the GDAL wheel and internet
     # libraries; the separate experimental PYZ can initialize from its wheelhouse.
@@ -35,7 +35,11 @@ static_config = {
     #   OS=Windows_NT
     # The list can be expanded subject to Wheel availability and os detection.
     "gdalWheel": {
-        '3.12.16': 'wheelhouse/gdal-3.13.3-cp312-cp312-win_amd64.whl'
+        '3.11.18': 'wheelhouse/gdal-3.10.2-cp311-cp311-win_amd64.whl',
+        '3.12.16': 'wheelhouse/gdal-3.13.3-cp312-cp312-win_amd64.whl',
+        '3.13.18': 'wheelhouse/gdal-3.13.3-cp313-cp313-win_amd64.whl',
+        '3.14.7': 'wheelhouse/gdal-3.13.3-cp314-cp314-win_amd64.whl',
+        '3.15.2': 'wheelhouse/gdal-3.13.3-cp315-cp315-win_amd64.whl'
     },
 
     # Internet library names are presented in a list.
@@ -43,7 +47,7 @@ static_config = {
 
     # Libraries that must be installed at an exact version. Keys are names from installLibrariesViaInternet.
     # bottle 0.13 is not what this version of SSURGO Portal is built and tested against.
-    "pinnedLibraryVersions": {'bottle': '0.12.19', 'numpy': '1.26.4'},
+    "pinnedLibraryVersions": {'bottle': '0.12.19'},
 
     # Relative path to empty database templates and appropriate suffix for new files.
     "emptyTemplates": {
